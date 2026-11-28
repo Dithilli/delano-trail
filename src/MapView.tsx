@@ -431,32 +431,10 @@ export function MapView(props: Props) {
       for (const [id, lines] of Object.entries(geo.trails)) {
         drawn[id] = lines.map((line) => line.map((at) => { const q = map.project(at as [number, number]); return { x: q.x, y: q.y } }))
       }
-      const gap = (q: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) => {
-        const dx = b.x - a.x, dy = b.y - a.y
-        const t = Math.min(1, Math.max(0, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
-        return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy)
-      }
-      // Does this line end run into another trail? Then its round end is drawn back a little,
-      // so several ends meeting at one corner overlap in pairs instead of piling up into black.
-      const meets = (id: string, q: { x: number; y: number }) => Object.entries(drawn).some(([other, lines]) =>
-        other !== id && lines.some((line) => line.some((a, n) => n > 0 && gap(q, line[n - 1], a) < width * 0.75)))
-      const eased = (id: string, line: { x: number; y: number }[]) => {
-        const out = line.map((q) => ({ ...q }))
-        const pull = (end: number, next: number) => {
-          if (out.length < 2 || !meets(id, line[end])) return
-          const dx = line[next].x - line[end].x, dy = line[next].y - line[end].y
-          const len = Math.hypot(dx, dy)
-          const back = Math.min(width * 0.32, len * 0.4)
-          if (len > 0) { out[end].x += (dx / len) * back; out[end].y += (dy / len) * back }
-        }
-        pull(0, 1)
-        pull(line.length - 1, line.length - 2)
-        return out
-      }
       svg.querySelectorAll('path').forEach((path) => {
         const id = path.dataset.trail ?? ''
         path.setAttribute('stroke-width', width.toFixed(1))
-        path.setAttribute('d', (drawn[id] ?? []).map((line) => eased(id, line).map((q, n) =>
+        path.setAttribute('d', (drawn[id] ?? []).map((line) => line.map((q, n) =>
           `${n ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('')).join(''))
       })
     }
