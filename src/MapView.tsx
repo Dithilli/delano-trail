@@ -97,6 +97,12 @@ export function MapView(props: Props) {
     map.addControl(locate, corner)
     if (!wide) map.addControl(new NavigationControl({ visualizePitch: true, showZoom: false }), corner)
     map.addControl(new AttributionControl({ compact: true }), wide ? 'bottom-right' : 'top-left')
+    // The map credits are required, but they can wait behind the "i" button instead of opening over the map.
+    const credit = el.current?.querySelector('.maplibregl-ctrl-attrib')
+    // Marking it compact up front stops the control from opening itself once the credits arrive.
+    credit?.classList.add('maplibregl-compact')
+    credit?.classList.remove('maplibregl-compact-show')
+    credit?.removeAttribute('open')
     map.on('click', (e) => {
       if ((e.originalEvent.target as HTMLElement | null)?.closest?.('.pin-wrap')) return
       // A tap on (or near) a coloured line picks that trail. With a trail already chosen, a
