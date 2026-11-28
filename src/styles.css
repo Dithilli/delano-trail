@@ -54,20 +54,20 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 /* ---------- trail chips over the map ---------- */
 .chips {
   position: absolute; top: calc(10px + var(--safe-top)); left: 0; z-index: 5;
-  display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 0 12px 6px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0 12px 6px;
 }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 20px;
-  background: var(--paper); color: #4a4b4a; border: 3px solid #4a4b4a; border-radius: 999px;
-  font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 29px; padding: 0 15px;
+  background: var(--paper); color: #4a4b4a; border: 2px solid #4a4b4a; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
 }
 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--trail); border: 1.5px solid var(--ink); }
 
 /* ---------- map controls: up top on a phone, the sheet owns the bottom ---------- */
 .chip--solid { background: #4a4b4a; color: #fff; }
 .maplibregl-ctrl-top-right { top: calc(60px + var(--safe-top)); }
-.maplibregl-ctrl-top-left { top: calc(100px + var(--safe-top)); }
+.maplibregl-ctrl-top-left { top: calc(80px + var(--safe-top)); }
 .maplibregl-ctrl-group { border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 rgb(43 41 35 / 0.18) !important; }
 .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 
@@ -337,7 +337,7 @@ h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: 
   .masthead { margin-top: -28px; }
 
   .chips { top: 14px; left: calc(var(--panel-w) + 2px); }
-  .chip { min-height: 34px; font-size: 13px; }
+  .chip { min-height: 26px; font-size: 10px; }
   .trail-head { margin-top: -28px; padding-top: 22px; }
   .dot { width: 12px; height: 12px; }
   .maplibregl-ctrl-group button { width: 29px; height: 29px; }
