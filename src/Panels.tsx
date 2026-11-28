@@ -73,7 +73,7 @@ export function HomePanel({ trails, go }: { trails: Trail[]; go: Go }) {
         </p>
       </section>
 
-      <img className="medallion" src="./delano-150-medallion.png" width={480} height={480} loading="lazy"
+      <img className="medallion" src="./delano-150-medallion.png" width={560} height={560} loading="lazy"
         alt="Delano 150 · Delano Franklin Township Area Historical Society" />
 
       <p className="lede">
