@@ -38,6 +38,7 @@ export function App() {
   const { wide, height } = useViewport()
   const [searchOpen, setSearchOpen] = useState(false)
   const [snap, setSnap] = useState<Snap>('half')
+  const [homeKey, setHomeKey] = useState(0)
 
   const stop = route.view === 'stop' ? stops.find((s) => s.slug === route.slug) : undefined
   const trailId = route.view === 'trail' ? route.trail : stop?.trail ?? null
@@ -98,6 +99,7 @@ export function App() {
         editing={editing}
         wide={wide}
         bottomInset={bottomInset}
+        homeKey={homeKey}
         onMapTap={() => setSnap((s) => (s === 'full' ? s : 'peek'))}
         onSelectTrail={(id) => go({ view: 'trail', trail: id })}
         onSelectStop={(slug) => { setSnap('half'); go({ view: 'stop', slug }) }}
@@ -111,7 +113,13 @@ export function App() {
           setSnap('half')
           go({ view: 'stop', slug })
         }} />
-        <button className="chip chip--solid" onClick={() => go({ view: 'home' })}>All trails</button>
+        <button className="chip chip--solid" onClick={() => {
+          // Always back to the basic home view: the map resets even if home is already showing.
+          setHomeKey((k) => k + 1)
+          setSnap('half')
+          panel.current?.scrollTo({ top: 0 })
+          go({ view: 'home' })
+        }}>All trails</button>
       </nav>
 
       {near && !editing && (

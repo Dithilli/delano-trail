@@ -35,6 +35,8 @@ interface Props {
   wide: boolean
   /** Pixels at the bottom of the map hidden by the sheet. */
   bottomInset: number
+  /** Bumped each time All Trails is pressed, so the home view resets even when already home. */
+  homeKey: number
   onMapTap: () => void
   onSelectTrail: (id: string) => void
   onSelectStop: (slug: string) => void
@@ -49,7 +51,7 @@ function paddingFor(wide: boolean, bottomInset: number) {
 
 export function MapView(props: Props) {
   const intro = false // the opening page is gone; the map starts on the home view
-  const { trails, stops, geo, activeTrail, activeStop, editing, wide, bottomInset } = props
+  const { trails, stops, geo, activeTrail, activeStop, editing, wide, bottomInset, homeKey } = props
   const el = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const markers = useRef(new Map<string, Marker>())
@@ -377,7 +379,7 @@ export function MapView(props: Props) {
     } else {
       fly(target, 1800, 1.2)
     }
-  }, [loaded, activeTrail, activeStop, stops, geo, editing, intro])
+  }, [loaded, activeTrail, activeStop, stops, geo, editing, intro, homeKey])
 
   useEffect(() => {
     for (const m of markers.current.values()) m.setDraggable(editing)
