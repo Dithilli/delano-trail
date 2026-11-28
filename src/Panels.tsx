@@ -64,8 +64,12 @@ export function HomePanel({ trails, go }: { trails: Trail[]; go: Go }) {
           contribute to the community. At each location, look for a bronze commemorative plaque and QR code.
         </p>
         <p>
-          Join the trail wherever you are, or create your own route, from the Heritage Center in historic downtown to
-          the library, sculpture park or Central Park.
+          Seven color-coded trails break the route into bite-sized walks. Pick a color and explore one part of town at
+          a time, joining wherever you are.
+        </p>
+        <p>
+          This guide also brings every plaque together in one place, so you can browse all the stops and their history
+          before your walk, along the way or from home.
         </p>
       </section>
 
