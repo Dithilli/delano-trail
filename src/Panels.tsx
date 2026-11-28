@@ -63,7 +63,7 @@ export function HomePanel({ trails, go }: { trails: Trail[]; go: Go }) {
           The trail features 50+ historic sites, along with sites recognizing the nonprofit organizations that
           contribute to the community. At each location, look for a bronze commemorative plaque and QR code.
         </p>
-        <p>
+        <p className="callout">
           Seven color-coded trails break the route into bite-sized walks. Pick a color and explore one part of town at
           a time, joining wherever you are.
         </p>
