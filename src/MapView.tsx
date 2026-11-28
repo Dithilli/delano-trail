@@ -394,6 +394,14 @@ export function MapView(props: Props) {
   }, [bottomInset, wide, loaded])
 
   // MapLibre owns the inner element's class list, so our own classes live on a wrapper.
+  // The home view shows only the trail lines: no street names until the visitor starts exploring.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !loaded || !map.getLayer('street-name')) return
+    const bare = !activeTrail && !activeStop && !editing && !explored
+    map.setLayoutProperty('street-name', 'visibility', bare ? 'none' : 'visible')
+  }, [loaded, activeTrail, activeStop, editing, explored])
+
   return (
     <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${!activeTrail && !activeStop && !editing && !explored ? 'map--home' : ''}`}>
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
