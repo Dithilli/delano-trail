@@ -132,7 +132,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 /* The gold trail banner runs edge to edge across the top of the home panel. */
 .masthead { position: relative; margin: 0 calc(var(--gutter) * -1); }
 .masthead h1 { margin: 0; }
-.home-dot { position: absolute; right: 0; width: 13%; height: 12.8%; padding: 0; border: 0; border-radius: 999px 0 0 999px; background: none; cursor: pointer; }
+.home-dot { position: absolute; right: 0; width: 13%; height: 11.56%; padding: 0; border: 0; border-radius: 999px 0 0 999px; background: none; cursor: pointer; }
 .home-dot:hover, .home-dot:active { background: rgb(255 255 255 / 0.25); }
 .banner { display: block; width: 100%; height: auto; }
 .medallion { display: block; width: min(58%, 250px); height: auto; margin: 6px auto 0; }

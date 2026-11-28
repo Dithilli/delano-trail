@@ -44,14 +44,14 @@ export function HomePanel({ trails, go }: { trails: Trail[]; go: Go }) {
     <div className="view home">
       <header className="masthead">
         <h1>
-          <img className="banner" src="./delano-trail-home.png" width={1600} height={1282}
+          <img className="banner" src="./delano-trail-home.png" width={1188} height={912}
             alt="Explore Delano. Over 70 bronze plaques bring history to life. Choose a trail: Green, Red, Blue, Lime Green, Orange, Purple, Yellow." />
         </h1>
         {/* The seven colour tabs down the right edge of the artwork each open their trail. */}
         {HOME_CIRCLES.map((id, i) => {
           const t = trails.find((x) => x.id === id)
           return t && (
-            <button key={id} className="home-dot" style={{ top: `${((150 + i * 164 - 82) / 1282) * 100}%` }}
+            <button key={id} className="home-dot" style={{ top: `${((149 + i * 105.4 - 52.7) / 912) * 100}%` }}
               onClick={() => go({ view: 'trail', trail: t.id })} aria-label={t.name} title={t.name} />
           )
         })}
