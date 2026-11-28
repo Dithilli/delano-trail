@@ -11,7 +11,7 @@ setWorkerUrl(workerUrl)
 
 const DOWNTOWN: LngLat = [-93.7885, 45.0425]
 /** The home view on a phone: close in on downtown, where the trails meet. */
-const HOME_PHONE = { center: [-93.78876, 45.04155] as LngLat, zoom: 15.2, pitch: 45, bearing: -12 }
+const HOME_PHONE = { center: [-93.78875, 45.04186] as LngLat, zoom: 15.2, pitch: 0, bearing: 0 }
 const CLEAR = 'rgba(0,0,0,0)'
 const INK = '#2b2923'
 /** Below this zoom, stops shrink to dots and the trail lines carry the map. */
@@ -164,20 +164,6 @@ export function MapView(props: Props) {
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: { 'line-color': t.color, 'line-width': width(0), 'line-gradient': hidden },
         }, 'street-name')
-        map.addLayer({
-          id: `trail-name-${t.id}`, type: 'symbol', source: `trail-${t.id}`, maxzoom: 18,
-          layout: {
-            visibility: 'none',
-            'symbol-placement': 'line',
-            'symbol-spacing': 220,
-            'text-field': t.name.toUpperCase(),
-            'text-font': ['Noto Sans Bold'],
-            'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10, 17, 14],
-            'text-letter-spacing': 0.14,
-            'text-offset': [0, 1.9],
-          },
-          paint: { 'text-color': INK, 'text-halo-color': '#f4f0e1', 'text-halo-width': 2 },
-        })
       }
       setLoaded(true)
     })
@@ -204,7 +190,6 @@ export function MapView(props: Props) {
           ? ['interpolate', ['linear'], ['line-progress'], 0, color, 1, color]
           : t <= 0.001 ? ['step', ['line-progress'], CLEAR, 0, CLEAR] : ['step', ['line-progress'], color, t, CLEAR])
       }
-      if (t >= 1 && map.getLayer(`trail-name-${trail.id}`)) map.setLayoutProperty(`trail-name-${trail.id}`, 'visibility', 'visible')
     }
     cancelAnimationFrame(anims.current.get(layer) ?? 0)
     if (calm() || duration === 0) return void paint(1)
@@ -307,7 +292,6 @@ export function MapView(props: Props) {
       const fade = activeTrail && !on ? 0.22 : 1
       map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', fade)
       map.setPaintProperty(`trail-case-${t.id}`, 'line-opacity', fade)
-      map.setPaintProperty(`trail-name-${t.id}`, 'text-opacity', fade)
       map.setPaintProperty(`trail-glow-${t.id}`, 'line-opacity', on ? 0.45 : 0)
     }
     if (firstTrailRun.current) {
@@ -333,7 +317,6 @@ export function MapView(props: Props) {
     for (const t of trails) {
       cancelAnimationFrame(anims.current.get(`trail-line-${t.id}`) ?? 0)
       for (const id of [`trail-line-${t.id}`, `trail-case-${t.id}`]) map.setPaintProperty(id, 'line-gradient', ['step', ['line-progress'], CLEAR, 0, CLEAR])
-      map.setLayoutProperty(`trail-name-${t.id}`, 'visibility', 'none')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, intro])
@@ -383,7 +366,7 @@ export function MapView(props: Props) {
     if (!cam) return
     const target = !activeTrail && !handlers.current.wide
       ? HOME_PHONE
-      : { center: cam.center, zoom: (cam.zoom ?? 15) - 0.25, pitch: activeTrail ? 50 : 42, bearing: activeTrail ? 14 : -12 }
+      : { center: cam.center, zoom: (cam.zoom ?? 15) - 0.25, pitch: activeTrail ? 50 : 0, bearing: activeTrail ? 14 : 0 }
     if (still) {
       map.jumpTo(target)
       land()
