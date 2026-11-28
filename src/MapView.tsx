@@ -426,13 +426,38 @@ export function MapView(props: Props) {
       const [z0, w0] = stops[i], [z1, w1] = stops[i + 1]
       const k = Math.min(1, Math.max(0, (1.6 ** (z - z0) - 1) / (1.6 ** (z1 - z0) - 1)))
       const width = w0 + (w1 - w0) * k
+      // Screen positions of every trail's lines.
+      const drawn: Record<string, { x: number; y: number }[][]> = {}
+      for (const [id, lines] of Object.entries(geo.trails)) {
+        drawn[id] = lines.map((line) => line.map((at) => { const q = map.project(at as [number, number]); return { x: q.x, y: q.y } }))
+      }
+      const gap = (q: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) => {
+        const dx = b.x - a.x, dy = b.y - a.y
+        const t = Math.min(1, Math.max(0, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+        return Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy)
+      }
+      // Does this line end run into another trail? Then its round end is drawn back a little,
+      // so several ends meeting at one corner overlap in pairs instead of piling up into black.
+      const meets = (id: string, q: { x: number; y: number }) => Object.entries(drawn).some(([other, lines]) =>
+        other !== id && lines.some((line) => line.some((a, n) => n > 0 && gap(q, line[n - 1], a) < width * 0.75)))
+      const eased = (id: string, line: { x: number; y: number }[]) => {
+        const out = line.map((q) => ({ ...q }))
+        const pull = (end: number, next: number) => {
+          if (out.length < 2 || !meets(id, line[end])) return
+          const dx = line[next].x - line[end].x, dy = line[next].y - line[end].y
+          const len = Math.hypot(dx, dy)
+          const back = Math.min(width * 0.32, len * 0.4)
+          if (len > 0) { out[end].x += (dx / len) * back; out[end].y += (dy / len) * back }
+        }
+        pull(0, 1)
+        pull(line.length - 1, line.length - 2)
+        return out
+      }
       svg.querySelectorAll('path').forEach((path) => {
-        const lines = geo.trails[path.dataset.trail ?? ''] ?? []
+        const id = path.dataset.trail ?? ''
         path.setAttribute('stroke-width', width.toFixed(1))
-        path.setAttribute('d', lines.map((line) => line.map((at, n) => {
-          const { x, y } = map.project(at as [number, number])
-          return `${n ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
-        }).join('')).join(''))
+        path.setAttribute('d', (drawn[id] ?? []).map((line) => eased(id, line).map((q, n) =>
+          `${n ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('')).join(''))
       })
     }
     paint()
@@ -446,7 +471,7 @@ export function MapView(props: Props) {
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
       <svg ref={inkRef} className="map__ink" aria-hidden="true">
         {trails.map((t) => (
-          <path key={t.id} data-trail={t.id} stroke={t.color} fill="none" strokeLinecap="butt" strokeLinejoin="round" />
+          <path key={t.id} data-trail={t.id} stroke={t.color} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         ))}
       </svg>
     </div>
