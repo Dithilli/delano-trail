@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Lightbox, type Photo } from './Lightbox'
-import { PRINTED_MAP, sized } from './lib/image'
+import { sized } from './lib/image'
 import type { Route } from './lib/route'
 import { excerpt, plain } from './lib/text'
 import type { Block, Stop, Trail } from './types'
@@ -67,18 +67,16 @@ export function HomePanel({ trails, go }: { trails: Trail[]; go: Go }) {
           Join the trail wherever you are, or create your own route, from the Heritage Center in historic downtown to
           the library, sculpture park or Central Park.
         </p>
-        <a className="printed" href={sized(PRINTED_MAP, 1500)} target="_blank" rel="noreferrer">
-          <img src={sized(PRINTED_MAP, 300)} alt="The printed Spirit of Community Trail map" loading="lazy" />
-          <span>
-            <strong>The printed map</strong>
-            Available at the Heritage Center and City Hall.
-          </span>
-        </a>
       </section>
 
+      <img className="medallion" src="./delano-150-medallion.png" width={480} height={480} loading="lazy"
+        alt="Delano 150 · Delano Franklin Township Area Historical Society" />
+
       <p className="lede">
-        Delano’s story is one of <em>creativity, resilience and community investment</em>. Follow the bronze plaques
-        through downtown and discover the people and places behind it.
+        Delano’s story is one of <strong>creativity, resilience and community investment.</strong>{' '}
+        <span>
+          Follow the bronze plaques through downtown and Central Park to discover the people and places behind it.
+        </span>
       </p>
 
       <footer className="credits">
