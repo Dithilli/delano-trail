@@ -400,7 +400,13 @@ export function MapView(props: Props) {
     if (!map || !loaded || !map.getLayer('street-name')) return
     const bare = !activeTrail && !activeStop && !editing && !explored
     map.setLayoutProperty('street-name', 'visibility', bare ? 'none' : 'visible')
-  }, [loaded, activeTrail, activeStop, editing, explored])
+    // ...and the lines themselves are bolder there: twice as thick, without the ink edge.
+    const w = (k: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 13, 4 * k, 16, 13 * k, 19, 38 * k] as unknown as number
+    for (const t of trails) {
+      map.setPaintProperty(`trail-line-${t.id}`, 'line-width', w(bare ? 2 : 1))
+      map.setLayoutProperty(`trail-case-${t.id}`, 'visibility', bare ? 'none' : 'visible')
+    }
+  }, [loaded, activeTrail, activeStop, editing, explored, trails])
 
   return (
     <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${!activeTrail && !activeStop && !editing && !explored ? 'map--home' : ''}`}>
