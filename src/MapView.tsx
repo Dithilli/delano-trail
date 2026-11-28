@@ -404,6 +404,8 @@ export function MapView(props: Props) {
     const w = (k: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 13, 4 * k, 16, 13 * k, 19, 38 * k] as unknown as number
     for (const t of trails) {
       map.setPaintProperty(`trail-line-${t.id}`, 'line-width', w(bare ? 2 : 1))
+      // Slightly see-through on home, so colours mix where two trails overlap.
+      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', bare ? 0.8 : activeTrail && activeTrail !== t.id ? 0.22 : 1)
       map.setLayoutProperty(`trail-case-${t.id}`, 'visibility', bare ? 'none' : 'visible')
     }
   }, [loaded, activeTrail, activeStop, editing, explored, trails])
