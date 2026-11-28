@@ -406,15 +406,49 @@ export function MapView(props: Props) {
     const w = (k: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 13, 4 * k, 16, 13 * k, 19, 38 * k] as unknown as number
     for (const t of trails) {
       map.setPaintProperty(`trail-line-${t.id}`, 'line-width', w(bare ? 2 : 1))
-      // Slightly see-through on home, so colours mix where two trails overlap.
-      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', bare ? 0.8 : activeTrail && activeTrail !== t.id ? 0.22 : 1)
+      // On home the lines are painted by the overlay below (so their colours can multiply
+      // where trails overlap); the map's own lines stay, all but invisible, to take taps.
+      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', bare ? 0.01 : activeTrail && activeTrail !== t.id ? 0.22 : 1)
       map.setLayoutProperty(`trail-case-${t.id}`, 'visibility', bare ? 'none' : 'visible')
     }
   }, [loaded, activeTrail, activeStop, editing, explored, trails])
 
+  // The home view's trail lines, drawn over the map so overlapping colours multiply like inks.
+  const inkRef = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const map = mapRef.current
+    const svg = inkRef.current
+    if (!map || !svg || !loaded) return
+    const paint = () => {
+      const z = map.getZoom()
+      const stops = [[13, 8], [16, 26], [19, 76]]
+      const i = z < 16 ? 0 : 1
+      const [z0, w0] = stops[i], [z1, w1] = stops[i + 1]
+      const k = Math.min(1, Math.max(0, (1.6 ** (z - z0) - 1) / (1.6 ** (z1 - z0) - 1)))
+      const width = w0 + (w1 - w0) * k
+      svg.querySelectorAll('path').forEach((path) => {
+        const lines = geo.trails[path.dataset.trail ?? ''] ?? []
+        path.setAttribute('stroke-width', width.toFixed(1))
+        path.setAttribute('d', lines.map((line) => line.map((at, n) => {
+          const { x, y } = map.project(at as [number, number])
+          return `${n ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`
+        }).join('')).join(''))
+      })
+    }
+    paint()
+    map.on('move', paint)
+    map.on('resize', paint)
+    return () => { map.off('move', paint); map.off('resize', paint) }
+  }, [loaded, geo])
+
   return (
     <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${!activeTrail && !activeStop && !editing && !explored ? 'map--home' : ''}`}>
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
+      <svg ref={inkRef} className="map__ink" aria-hidden="true">
+        {trails.map((t) => (
+          <path key={t.id} data-trail={t.id} stroke={t.color} fill="none" strokeLinecap="butt" strokeLinejoin="round" />
+        ))}
+      </svg>
     </div>
   )
 }
