@@ -71,6 +71,9 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 /* ---------- map controls: up top on a phone, the sheet owns the bottom ---------- */
 .chip--solid { background: #4a4b4a; color: #fff; }
 .maplibregl-ctrl-top-right { top: calc(60px + var(--safe-top)); }
+/* The find-me button waits until a trail or stop is open. */
+.map--all .maplibregl-ctrl-geolocate { display: none; }
+.map--all .maplibregl-ctrl-group:has(> .maplibregl-ctrl-geolocate:only-child) { display: none; }
 .maplibregl-ctrl-top-left { top: calc(80px + var(--safe-top)); }
 .maplibregl-ctrl-group { border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 rgb(43 41 35 / 0.18) !important; }
 .maplibregl-ctrl-group button { width: 44px; height: 44px; }

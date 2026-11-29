@@ -93,9 +93,8 @@ export function MapView(props: Props) {
     const corner = wide ? 'bottom-right' : 'top-right'
     const locate = new GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true })
     locate.on('geolocate', (e) => handlers.current.onLocate([e.coords.longitude, e.coords.latitude]))
-    if (wide) map.addControl(new NavigationControl({ visualizePitch: true }), corner)
+    if (wide) map.addControl(new NavigationControl({ showCompass: false }), corner)
     map.addControl(locate, corner)
-    if (!wide) map.addControl(new NavigationControl({ visualizePitch: true, showZoom: false }), corner)
     map.addControl(new AttributionControl({ compact: true }), wide ? 'bottom-right' : 'top-left')
     // The map credits are required, but they can wait behind the "i" button instead of opening over the map.
     const credit = el.current?.querySelector('.maplibregl-ctrl-attrib')
@@ -451,7 +450,7 @@ export function MapView(props: Props) {
   }, [loaded, geo])
 
   return (
-    <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${!activeTrail && !activeStop && !editing && !explored ? 'map--home' : ''}`}>
+    <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${!activeTrail && !activeStop && !editing && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
       <svg ref={inkRef} className="map__ink" aria-hidden="true">
         {trails.map((t) => (
