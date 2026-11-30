@@ -47,6 +47,7 @@ export function HomePanel({ trails, go }: { trails: Trail[]; go: Go }) {
           <img className="banner" src="./delano-trail-home.png" width={1188} height={912}
             alt="Explore Delano. Over 70 bronze plaques bring history to life. Choose a trail: Green, Red, Blue, Lime Green, Orange, Purple, Yellow." />
         </h1>
+        <span className="home-caption" style={{ backgroundImage: "url(./delano-trail-home.png)" }} aria-hidden="true">Choose a trail</span>
         {/* The seven colour tabs down the right edge of the artwork each open their trail. */}
         {HOME_CIRCLES.map((id, i) => {
           const t = trails.find((x) => x.id === id)
