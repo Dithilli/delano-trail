@@ -127,6 +127,7 @@ export const mapStyle: StyleSpecification = {
     {
       id: 'street-name', type: 'symbol', source: 'streets', minzoom: 13,
       layout: {
+        visibility: 'none',
         'text-field': ['get', 'name'],
         'text-font': ['Noto Sans Bold'],
         'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10.5, 15.5, 13, 17, 15, 19, 18],

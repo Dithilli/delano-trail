@@ -431,6 +431,10 @@ export function MapView(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bottomInset, wide, loaded])
 
+  useEffect(() => {
+    if (loaded) mapRef.current?.setLayoutProperty('street-name', 'visibility', home && !explored ? 'none' : 'visible')
+  }, [loaded, home, explored])
+
   // Route layers sit below the street labels; numbered HTML markers sit above the map canvas.
   useEffect(() => {
     const map = mapRef.current
