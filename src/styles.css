@@ -249,7 +249,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .tour__head { display: flow-root; margin-bottom: 12px; }
 .tour__label { margin: 4px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
 /* Sits directly under the player card, in the same column. */
-.tour__exit { float: right; clear: right; width: 150px; min-height: 36px; margin: -4px 0 6px 14px; background: none; border: 0; padding: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; color: var(--ink); text-align: center; white-space: nowrap; }
+.tour__exit { float: right; clear: right; width: 160px; min-height: 36px; margin: -4px 0 6px 14px; background: none; border: 0; padding: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; color: var(--ink); text-align: center; white-space: nowrap; }
 .tour__photo { position: relative; height: 290px; margin-bottom: 14px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 10px; background: #2b2923; }
 /* Many of the photographs are portraits or documents, so each is shown whole on a dark mat. */
 .tour__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #2b2923; }
@@ -272,36 +272,31 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .tour .facts { font-size: 15px; margin-top: 2px; }
 
 /* ---------- the audio player ---------- */
-/* One card in the trail's colour, floated into the top-right corner; the title
-   runs down its left side. It prints in white, or in ink on the yellow trail. */
 .dial {
-  --on: #fff;
-  float: right; width: 150px; margin: 0 0 10px 14px; padding: 12px 12px 11px; text-align: center;
-  border: 0; border-radius: 20px; background: var(--trail, var(--ink)); color: var(--on);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  float: right; width: 160px; margin: 0 0 10px 12px; padding: 10px;
+  background: #fff; color: var(--ink); border: 1px solid #d4d5d1; border-radius: 8px;
 }
-.dial--ink { --on: #1d1b16; text-shadow: none; }
+.dial__status {
+  display: table; margin: 0 0 4px; padding: 2px 6px; border-left: 3px solid var(--trail);
+  border-radius: 3px; background: color-mix(in srgb, var(--trail) 12%, white);
+  font: 700 10px/1.3 var(--sans); letter-spacing: 0.05em; text-transform: uppercase;
+}
+.dial__name { margin: 0 0 5px; font: 700 14px/1.25 var(--sans); }
 .dial__buttons { display: flex; align-items: center; justify-content: space-between; }
-.dial__step { width: 36px; border-radius: 12px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--on); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
-.dial--ink .dial__step { filter: none; }
-.dial__step:disabled { opacity: 0.35; }
-.dial__speed { width: 100%; min-height: 36px; padding: 4px; margin: 0 0 8px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: 700 12px/1.2 var(--sans); }
-.dial__speed[aria-pressed="true"] { background: color-mix(in srgb, var(--on) 28%, transparent); }
-.dial__step:active:not(:disabled) { transform: scale(0.85); }
-.dial__play {
-  width: 58px; height: 58px; display: grid; place-items: center; padding: 0;
-  border: 0; border-radius: 50%; background: var(--on); color: var(--trail, var(--ink)); transition: transform 0.12s;
+.dial__step, .dial__play {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0;
+  border-radius: 50%; background: transparent; color: var(--ink);
 }
-.dial__play:active { transform: scale(0.94); }
-.dial__play .play { margin-left: 4px; border-width: 10px 0 10px 16px; }
-.dial__play .pause { width: 16px; height: 20px; border-width: 0 5px; }
-/* A slow breath while a story is playing. */
-.dial--playing .dial__play { animation: breathe 2.4s ease-in-out infinite; }
-@keyframes breathe { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--on) 32%, transparent); } }
-.dial__bar { height: 5px; margin: 11px 0 9px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--on) 30%, transparent); }
-.dial__progress { display: block; height: 100%; background: var(--on); transform: scaleX(0); transform-origin: left; transition: transform 0.3s linear; }
-.dial__name { margin: 0; font: 600 15px/1.2 var(--serif); color: var(--on); }
-.dial__name small { display: block; margin-bottom: 3px; font: 700 10px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on); opacity: 0.85; }
+.dial__step:disabled { opacity: 0.35; }
+.dial__play { background: var(--ink); color: white; }
+.dial__play .play { margin-left: 3px; }
+.dial__bar { height: 4px; margin: 8px 0 4px; border-radius: 4px; overflow: hidden; background: #e8e8e5; }
+.dial__progress { display: block; height: 100%; background: var(--trail); transform-origin: left; transition: transform 0.3s linear; }
+.dial__speed {
+  width: 100%; min-height: 32px; background: white; border: 1px solid #bfc2bd;
+  border-radius: 4px; color: var(--ink); font: 650 12px/1.2 var(--sans);
+}
+.dial__speed[aria-pressed="true"] { color: white; background: var(--ink); }
 .tour__label span { display: block; }
 .stop-head h1, .tour__head h1 { clear: both; overflow-wrap: anywhere; }
 .stop-top { display: flow-root; }
@@ -394,6 +389,5 @@ h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: 
 /* People who ask for less motion get the content without the show. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-  .dial--playing .dial__play { animation: none !important; }
   .reveal { opacity: 1; transform: none; }
 }

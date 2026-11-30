@@ -158,9 +158,47 @@ function captionFor(body: Block[], i: number): string | undefined {
 /** Let a title break after a slash, which is punctuation, but never inside a word. */
 const breakable = (text: string) => text.replace(/\//g, '/\u200b')
 
+// Short display names for the player. The plaque heading keeps the full title.
+const audioNames: Record<string, string> = {
+  dcdc: 'DCDC',
+  dftahs: 'Historical Society',
+  'delano-united-way': 'United Way',
+  'leiters-livery-and-auto': 'Leiter Livery',
+  'brick-block-on-bridge': 'Brick Block',
+  'east-brick-block-on-bridge': 'East Brick Block',
+  'west-brick-block-on-bridge': 'West Brick Block',
+  'hollywood-in-delano-and-local-talent': 'Local Hollywood',
+  'state-bank-of-delano-bldg': 'State Bank',
+  bwgc: 'Garden Club',
+  dcc: 'Chamber',
+  'delano-granite-works': 'Granite Works',
+  dudtf: 'Diversity Task Force',
+  '1st-national-bank': 'First National',
+  'gp-schaffer-building': 'Schaffer Building',
+  'floods-bridge': 'Wagon Bridge',
+  'ziebarth-lebovsky': 'Ziebarth/Lebovsky',
+  'delano-boy-scouts-troop-273': 'Troop 273',
+  'delano-loretto-girl-scouts': 'Girl Scouts',
+  dacac: 'Arts Council',
+  'original-commercial-district': 'Commercial District',
+  'great-northern-hotel': 'Great Northern',
+  ioof: 'Odd Fellows',
+  'delano-american-legion': 'American Legion',
+  'delano-municipal-utilities': 'Municipal Utilities',
+  'hildebrandt-bldg': 'Hildebrandt Bldg.',
+  'plotniks-blacksmith': 'Plotnik’s Shop',
+  'rieder-homestead': 'Rieder Barn',
+  'general-federated-womens-club-delano': 'Women’s Club',
+  'delano-american-legion-war-memorials': 'Legion Memorial',
+  'light-the-night': 'Light the Night',
+  'delano-municipal-baseball-park': 'Baseball Park',
+  snowstormers: 'Snowstormers',
+  'delano-sportsmans-club': 'Sportsman’s Club',
+  'lsi-big-rock-park': 'Big Rock Park',
+}
+
 function AudioDial({
   name,
-  dark,
   playing,
   progress,
   fast,
@@ -171,8 +209,6 @@ function AudioDial({
 }: {
   /** The story this plays. */
   name: string
-  /** A pale trail colour (yellow): print in ink instead of white. */
-  dark?: boolean
   playing: boolean
   /** 0..1 through a recording. */
   progress: number
@@ -189,7 +225,9 @@ function AudioDial({
     <svg viewBox="0 0 22 20" width="22" height="20" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
   )
   return (
-    <div className={`dial${playing ? ' dial--playing' : ''}${dark ? ' dial--ink' : ''}`}>
+    <div className="dial">
+      <p className="dial__status">{playing ? 'Playing' : 'Listen'}</p>
+      <p className="dial__name">{name}</p>
       <div className="dial__buttons">
         <button className="dial__step" onClick={onBack} disabled={!onBack} aria-label="Go back 5 seconds" title="Go back 5 seconds">{chevrons('M10 2 L3 10 L10 18 M19 2 L12 10 L19 18')}</button>
         <button className="tour__play dial__play" onClick={onToggle} aria-label={playing ? 'Pause the story' : 'Play the story'}>
@@ -201,7 +239,6 @@ function AudioDial({
         <i className="dial__progress" style={{ transform: `scaleX(${progress})` }} />
       </div>
       <button className="dial__speed" onClick={onFast} aria-pressed={!!fast}>Faster narrative · 1.9×</button>
-      <p className="dial__name"><small>{playing ? (fast ? 'Now playing · Faster' : 'Now playing') : 'Listen'}</small>{breakable(name)}</p>
     </div>
   )
 }
@@ -243,8 +280,7 @@ export function StopPanel({
     <article className="view stop" style={trailVar(trail)} ref={root}>
       <div className="stop-top">
         <AudioDial
-          name={stop.name}
-          dark={trail.id === 'yellow'}
+          name={audioNames[stop.slug] ?? stop.name}
           playing={false}
           progress={0}
           onToggle={() => onTour()}
@@ -491,8 +527,7 @@ export function TourCard({
         }} />}
       <div className="tour__head">
         <AudioDial
-          name={stop.name}
-          dark={trail.id === 'yellow'}
+          name={audioNames[stop.slug] ?? stop.name}
           playing={playing}
           progress={progress}
           fast={fast}
