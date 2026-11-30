@@ -49,6 +49,7 @@ interface Props {
   bottomInset: number
   /** Bumped each time All Trails is pressed, so the home view resets even when already home. */
   homeKey: number
+  keepMapView: boolean
   onMapTap: () => void
   onSelectTrail: (id: string) => void
   onSelectStop: (slug: string) => void
@@ -120,10 +121,10 @@ export function MapView(props: Props) {
     map.on('click', (e) => {
       if ((e.originalEvent.target as HTMLElement | null)?.closest?.('.pin-wrap')) return
       const current = handlers.current
-      if (firstHomeTap.current && !current.activeTrail && !current.activeStop && !current.editing) {
+      const firstTap = firstHomeTap.current && !current.activeTrail && !current.activeStop && !current.editing
+      if (firstTap) {
         firstHomeTap.current = false
         setExplored(true)
-        return
       }
       // A tap on (or near) a coloured line picks that trail. With a trail already chosen, a
       // ghosted line can still be tapped to switch to it, but not where the tap is on the
@@ -144,8 +145,13 @@ export function MapView(props: Props) {
       }
       if (nearest) return handlers.current.onSelectStop(nearest.slug)
       const guarded = !!chosen && hits.includes(chosen)
-      if (hits[0] && !guarded) handlers.current.onSelectTrail(hits[0])
-      else handlers.current.onMapTap()
+      if (hits[0] && !guarded) {
+        flight.current = null
+        map.stop()
+        handlers.current.onSelectTrail(hits[0])
+      } else if (!firstTap) {
+        handlers.current.onMapTap()
+      }
     })
     const onZoom = () => setFar(map.getZoom() < FAR_ZOOM)
     map.on('zoom', onZoom)
@@ -372,6 +378,7 @@ export function MapView(props: Props) {
     wasHome.current = !activeTrail && !activeStop
     firstHomeTap.current = true
     setExplored(false)
+    if (handlers.current.keepMapView) return
 
     const stop = activeStop ? stops.find((s) => s.slug === activeStop) : undefined
     if (stop && geo.stops[stop.slug]) {

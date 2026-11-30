@@ -39,6 +39,8 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [snap, setSnap] = useState<Snap>('half')
   const [homeKey, setHomeKey] = useState(0)
+  const tappedTrail = useRef<string | null>(null)
+  const keepMapView = route.view === 'trail' && route.trail === tappedTrail.current
 
   const stop = route.view === 'stop' ? stops.find((s) => s.slug === route.slug) : undefined
   const trailId = route.view === 'trail' ? route.trail : stop?.trail ?? null
@@ -54,7 +56,8 @@ export function App() {
     panel.current?.scrollTo({ top: 0 })
     // Every new view opens with the map and the story sharing the screen; while a
     // story is being narrated the panel stays up, so its photographs can be seen.
-    setSnap(stop && tour?.playing ? 'full' : 'half')
+    if (!keepMapView) setSnap(stop && tour?.playing ? 'full' : 'half')
+    tappedTrail.current = null
     document.title = `${stop?.title ?? trail?.name ?? 'Spirit of Community Trail'} · Delano, Minnesota`
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stop, trail])
@@ -100,8 +103,12 @@ export function App() {
         wide={wide}
         bottomInset={bottomInset}
         homeKey={homeKey}
+        keepMapView={keepMapView}
         onMapTap={() => setSnap((s) => (s === 'full' ? s : 'peek'))}
-        onSelectTrail={(id) => go({ view: 'trail', trail: id })}
+        onSelectTrail={(id) => {
+          tappedTrail.current = id
+          go({ view: 'trail', trail: id })
+        }}
         onSelectStop={(slug) => { setSnap('half'); go({ view: 'stop', slug }) }}
         onLocate={onLocate}
         onMoveStop={onMoveStop}
