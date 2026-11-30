@@ -23,7 +23,9 @@ function homeCamera(width: number, mapHeight: number) {
 }
 const CLEAR = 'rgba(0,0,0,0)'
 const TRAIL_WIDTH = 21
-const INK = '#2b2923'
+// The multiply pass darkens crossings. The normal pass restores the upper trail's hue.
+const ROUTE_SHADE = 0.66
+const ROUTE_TINT = 0.36
 /** Below this zoom, stops shrink to dots and the trail lines carry the map. */
 const FAR_ZOOM = 15.7
 /** At or above this zoom, choosing a stop slides the map over without changing its scale. */
@@ -169,24 +171,16 @@ export function MapView(props: Props) {
             })),
           },
         })
-        // Drawn like lines on a transit map: thick, ink-edged, above the buildings
-        // so nothing hides them, with the trail's name running alongside.
-        const width = (extra: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 13, 4 + extra, 16, 13 + extra, 19, 38 + extra] as unknown as number
         const hidden: ExpressionSpecification = ['step', ['line-progress'], CLEAR, 0, CLEAR]
-        map.addLayer({
-          id: `trail-glow-${t.id}`, type: 'line', source: `trail-${t.id}`,
-          layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': t.color, 'line-width': width(22), 'line-blur': 16, 'line-opacity': 0 },
-        }, 'street-name')
-        map.addLayer({
-          id: `trail-case-${t.id}`, type: 'line', source: `trail-${t.id}`,
-          layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': INK, 'line-width': width(3.5), 'line-gradient': hidden },
-        }, 'street-name')
         map.addLayer({
           id: `trail-line-${t.id}`, type: 'line', source: `trail-${t.id}`,
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': t.color, 'line-width': TRAIL_WIDTH, 'line-layer-blend': 'multiply', 'line-opacity': 0.78, 'line-gradient': hidden },
+          paint: { 'line-color': t.color, 'line-width': TRAIL_WIDTH, 'line-layer-blend': 'multiply', 'line-opacity': ROUTE_SHADE, 'line-gradient': hidden },
+        }, 'street-name')
+        map.addLayer({
+          id: `trail-tint-${t.id}`, type: 'line', source: `trail-${t.id}`,
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': t.color, 'line-width': TRAIL_WIDTH, 'line-opacity': ROUTE_TINT, 'line-gradient': hidden },
         }, 'street-name')
       }
       setLoaded(true)
@@ -208,11 +202,11 @@ export function MapView(props: Props) {
     if (!map) return
     const layer = `trail-line-${trail.id}`
     const paint = (t: number) => {
-      for (const [id, color] of [[`trail-case-${trail.id}`, INK], [layer, trail.color]] as const) {
+      for (const id of [layer, `trail-tint-${trail.id}`]) {
         if (!map.getLayer(id)) continue
         map.setPaintProperty(id, 'line-gradient', t >= 1
-          ? ['interpolate', ['linear'], ['line-progress'], 0, color, 1, color]
-          : t <= 0.001 ? ['step', ['line-progress'], CLEAR, 0, CLEAR] : ['step', ['line-progress'], color, t, CLEAR])
+          ? ['interpolate', ['linear'], ['line-progress'], 0, trail.color, 1, trail.color]
+          : t <= 0.001 ? ['step', ['line-progress'], CLEAR, 0, CLEAR] : ['step', ['line-progress'], trail.color, t, CLEAR])
       }
     }
     cancelAnimationFrame(anims.current.get(layer) ?? 0)
@@ -359,7 +353,7 @@ export function MapView(props: Props) {
     map.jumpTo({ center: DOWNTOWN, zoom: 5.2, pitch: 0, bearing: 0 })
     for (const t of trails) {
       cancelAnimationFrame(anims.current.get(`trail-line-${t.id}`) ?? 0)
-      for (const id of [`trail-line-${t.id}`, `trail-case-${t.id}`]) map.setPaintProperty(id, 'line-gradient', ['step', ['line-progress'], CLEAR, 0, CLEAR])
+      for (const id of [`trail-line-${t.id}`, `trail-tint-${t.id}`]) map.setPaintProperty(id, 'line-gradient', ['step', ['line-progress'], CLEAR, 0, CLEAR])
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, intro])
@@ -443,8 +437,8 @@ export function MapView(props: Props) {
     if (!map || !loaded) return
     for (const t of trails) {
       const dim = activeTrail && activeTrail !== t.id
-      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', dim ? 0.18 : 0.78)
-      map.setLayoutProperty(`trail-case-${t.id}`, 'visibility', 'none')
+      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', dim ? 0.12 : ROUTE_SHADE)
+      map.setPaintProperty(`trail-tint-${t.id}`, 'line-opacity', dim ? 0.07 : ROUTE_TINT)
     }
   }, [loaded, activeTrail, trails])
 

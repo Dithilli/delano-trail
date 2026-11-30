@@ -60,7 +60,7 @@ const tappable = (page, sel) => page.evaluate((sel) => {
   check('phone: overview shows stops as dots on bold trail lines', await page.evaluate(() => {
     const far = !!document.querySelector('.map--far')
     const w = document.querySelector('.pin').getBoundingClientRect().width
-    const lines = ['green', 'red', 'lime', 'purple', 'yellow', 'blue', 'orange'].every((t) => window.__map.getLayer(`trail-line-${t}`) && window.__map.getLayer(`trail-case-${t}`))
+    const lines = ['green', 'red', 'lime', 'purple', 'yellow', 'blue', 'orange'].every((t) => window.__map.getLayer(`trail-line-${t}`) && window.__map.getLayer(`trail-tint-${t}`))
     return far && w < 20 && lines
   }))
   check('phone: 72 pins revealed', await page.locator('.pin').count() === 72 && await page.locator('.map--veiled').count() === 0)
