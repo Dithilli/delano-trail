@@ -65,7 +65,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--trail); border: 1.5px solid var(--ink); }
 
 /* ---------- map controls: up top on a phone, the sheet owns the bottom ---------- */
-.chip--solid { background: #161616; border-color: #161616; color: #fff; }
+.chip--solid { background: #4b4d4d; border-color: #4b4d4d; color: #fff; }
 .maplibregl-ctrl-top-right { top: calc(60px + var(--safe-top)); }
 /* The find-me button waits until a trail or stop is open. */
 .map--all .maplibregl-ctrl-geolocate { display: none; }
