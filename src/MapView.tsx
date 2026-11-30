@@ -152,6 +152,7 @@ export function MapView(props: Props) {
       setExplored(true)
     }
     for (const type of ['wheel', 'dragstart', 'dblclick'] as const) map.on(type, explore)
+    map.on('touchstart', (event) => { if (event.points.length >= 2) explore() })
     onZoom()
 
     map.on('load', () => {
@@ -294,6 +295,32 @@ export function MapView(props: Props) {
     }
   }, [loaded, stops, trails, geo, activeTrail, activeStop, editing])
 
+  // Size the visible circles in screen pixels. Close neighbors grow only as the
+  // space between them opens up; the button's touch target is sized separately.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !loaded) return
+    const visible = stops.filter((stop) => !activeTrail || stop.trail === activeTrail)
+    const resizePins = () => {
+      const size = Math.max(26, Math.min(38, 26 + (map.getZoom() - 15) * 2.5))
+      const points = visible.flatMap(({ slug }) => {
+        const marker = markers.current.get(slug)
+        return marker ? [{ marker, point: map.project(marker.getLngLat()) }] : []
+      })
+      for (const pin of points) {
+        let room = size
+        for (const other of points) {
+          if (other === pin) continue
+          room = Math.min(room, Math.hypot(pin.point.x - other.point.x, pin.point.y - other.point.y) - 2)
+        }
+        pin.marker.getElement().style.setProperty('--pin-size', `${Math.max(24, room).toFixed(1)}px`)
+      }
+    }
+    resizePins()
+    map.on('move', resizePins)
+    return () => { map.off('move', resizePins) }
+  }, [loaded, activeTrail, stops, geo])
+
   // The reveal: every trail draws, pins fall outward from downtown.
   useEffect(() => {
     if (!loaded || !revealed) return
@@ -422,7 +449,7 @@ export function MapView(props: Props) {
   }, [loaded, activeTrail, trails])
 
   return (
-    <div className={`map ${revealed ? '' : 'map--veiled'} ${(far || home) && !editing ? 'map--far' : ''} ${home && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
+    <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${home && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
     </div>
   )
