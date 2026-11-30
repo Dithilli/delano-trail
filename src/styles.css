@@ -301,6 +301,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .speed-picker__head output { font: 700 17px var(--sans); font-variant-numeric: tabular-nums; }
 .speed-picker input { width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--trail); }
 .speed-picker__limits { color: var(--ink-soft); font-size: 13px; }
+.speed-picker__reset { display: block; min-height: 44px; margin: 4px auto 0; padding: 0 12px; border: 0; background: transparent; font-weight: 700; text-decoration: underline; }
 .speed-picker__actions { margin-top: 16px; gap: 12px; justify-content: flex-end; }
 .speed-picker__actions button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 24px; background: none; font-weight: 700; }
 .speed-picker__actions button[type="submit"] { background: var(--ink); color: var(--paper); }

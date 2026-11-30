@@ -205,6 +205,7 @@ function AudioDial({
   onToggle,
   onBack,
   onSpeed,
+  onResetSpeed,
   onForward,
   onEndNarrative,
 }: {
@@ -218,6 +219,7 @@ function AudioDial({
   /** Step back a little in the story; absent when there is nothing to go back in. */
   onBack?: () => void
   onSpeed: (rate: number) => void
+  onResetSpeed?: () => void
   onEndNarrative?: () => void
   onForward: () => void
 }) {
@@ -278,6 +280,11 @@ function AudioDial({
             aria-valuetext={`${selectedSpeed} times normal speed`}
             onChange={(event) => setSelectedSpeed(event.currentTarget.valueAsNumber)} />
           <div className="speed-picker__limits" aria-hidden="true"><span>0.5×</span><span>2.5×</span></div>
+          <button className="speed-picker__reset" type="button" onClick={() => {
+            setSelectedSpeed(1)
+            onResetSpeed?.()
+            speedPicker.current?.close()
+          }}>Reset to normal (1×)</button>
           <div className="speed-picker__actions">
             <button type="button" onClick={() => speedPicker.current?.close()}>Cancel</button>
             <button type="submit">Apply speed</button>
@@ -585,6 +592,7 @@ export function TourCard({
           playing={playing}
           progress={progress}
           speed={speed}
+          onResetSpeed={() => setSpeed(1)}
           onEndNarrative={() => endNarrative(false)}
           onToggle={() => {
             // Stopping a story also puts it back to the usual speed.
