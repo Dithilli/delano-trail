@@ -33,7 +33,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 /* Home-view trail lines: solid inks that multiply where they overlap. Never takes taps. */
 .map__ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
 .map__ink path { mix-blend-mode: multiply; }
-.map--home:not(.map--veiled) .map__ink { opacity: 1; }
+.map--ink:not(.map--veiled) .map__ink { opacity: 1; }
 .map__canvas { position: absolute; inset: 0; }
 
 .sheet {
@@ -97,6 +97,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 /* Ghosted pins belong to other trails: they cannot be tapped while a trail is chosen. */
 .pin-wrap--dim, .pin-wrap--dim .pin { pointer-events: none; }
 .pin-wrap--dim .pin { opacity: 0.2; }
+.map--ink .pin-wrap { z-index: 2; }
 .pin-wrap--active { z-index: 4; }
 .pin-wrap--active .pin { transform: scale(max(1.2, calc(var(--pin, 1) * 1.45))); background: var(--trail); color: #fff; border-color: #fffdf6; text-shadow: 0 1px 1px rgb(0 0 0 / 0.45); box-shadow: 0 0 0 2px var(--ink); }
 /* Zoomed out, stops are dots on their line; the chosen trail's stops (and the open one) stay numbered. */

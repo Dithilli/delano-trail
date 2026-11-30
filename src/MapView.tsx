@@ -15,10 +15,10 @@ function phoneHomeCamera(width: number, mapHeight: number) {
   // The reference phone shows a 393 × 289 px map above the sheet.
   const scale = Math.min(width / 393, mapHeight / 289)
   return {
-    center: [-93.7891, 45.04353] as LngLat,
-    zoom: 14.02 + Math.log2(Math.max(0.25, scale)),
-    pitch: 0,
-    bearing: 0,
+    center: [-93.78832, 45.04233] as LngLat,
+    zoom: 14.71 + Math.log2(Math.max(0.25, scale)),
+    pitch: 50,
+    bearing: 14,
   }
 }
 const CLEAR = 'rgba(0,0,0,0)'
@@ -70,6 +70,9 @@ export function MapView(props: Props) {
   // The camera move in progress, so a sheet that settles mid-flight can carry it on instead of cutting it short.
   const wasHome = useRef(true)
   const [explored, setExplored] = useState(false)
+  const home = !activeTrail && !activeStop && !editing
+  const homeInk = home && (!wide || !explored)
+  const firstPhoneTap = useRef(true)
   const flight = useRef<{ target: object; until: number; curve: number } | null>(null)
   const fly = (target: object, duration: number, curve: number) => {
     flight.current = { target, until: performance.now() + duration, curve }
@@ -113,6 +116,12 @@ export function MapView(props: Props) {
     credit?.removeAttribute('open')
     map.on('click', (e) => {
       if ((e.originalEvent.target as HTMLElement | null)?.closest?.('.pin-wrap')) return
+      const current = handlers.current
+      if (firstPhoneTap.current && !current.wide && !current.activeTrail && !current.activeStop && !current.editing) {
+        firstPhoneTap.current = false
+        setExplored(true)
+        return
+      }
       // A tap on (or near) a coloured line picks that trail. With a trail already chosen, a
       // ghosted line can still be tapped to switch to it, but not where the tap is on the
       // chosen trail's own line or within a finger's width of one of its pins.
@@ -143,8 +152,12 @@ export function MapView(props: Props) {
     }
     map.on('zoom', onZoom)
     // The home view hides the pins until the visitor touches the map.
-    const explore = () => setExplored(true)
-    for (const type of ['wheel', 'touchstart', 'mousedown', 'dblclick'] as const) map.on(type, explore)
+    const explore = () => {
+      firstPhoneTap.current = false
+      setExplored(true)
+    }
+    for (const type of ['wheel', 'dragstart', 'dblclick'] as const) map.on(type, explore)
+    map.on('mousedown', () => { if (handlers.current.wide) explore() })
     onZoom()
 
     map.on('load', () => {
@@ -348,6 +361,7 @@ export function MapView(props: Props) {
     // The home view shows no pins, so a stop reached from it (by search) always comes in close.
     const fromHome = wasHome.current
     wasHome.current = !activeTrail && !activeStop
+    firstPhoneTap.current = true
     setExplored(false)
 
     const stop = activeStop ? stops.find((s) => s.slug === activeStop) : undefined
@@ -383,7 +397,7 @@ export function MapView(props: Props) {
     const target = !activeTrail && !handlers.current.wide
       ? phoneHomeCamera(map.getContainer().clientWidth, map.getContainer().clientHeight - handlers.current.bottomInset)
       : { center: cam.center, zoom: (cam.zoom ?? 15) - 0.25, pitch: activeTrail ? 50 : 0, bearing: activeTrail ? 14 : 0 }
-    if (still) {
+    if (still || (!activeTrail && !handlers.current.wide)) {
       map.jumpTo(target)
       land()
     } else if (opening) {
@@ -414,8 +428,8 @@ export function MapView(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !loaded || !map.getLayer('street-name')) return
-    const bare = !activeTrail && !activeStop && !editing && !explored
-    map.setLayoutProperty('street-name', 'visibility', bare ? 'none' : 'visible')
+    const bare = homeInk
+    map.setLayoutProperty('street-name', 'visibility', home && !explored ? 'none' : 'visible')
     // ...and the lines themselves are bolder there: twice as thick, without the ink edge.
     const w = (k: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 13, 4 * k, 16, 13 * k, 19, 38 * k] as unknown as number
     for (const t of trails) {
@@ -425,7 +439,7 @@ export function MapView(props: Props) {
       map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', bare ? 0.01 : activeTrail && activeTrail !== t.id ? 0.22 : 1)
       map.setLayoutProperty(`trail-case-${t.id}`, 'visibility', bare ? 'none' : 'visible')
     }
-  }, [loaded, activeTrail, activeStop, editing, explored, trails])
+  }, [loaded, activeTrail, home, homeInk, explored, trails])
 
   // The home view's trail lines, drawn over the map so overlapping colours multiply like inks.
   const inkRef = useRef<SVGSVGElement>(null)
@@ -459,7 +473,7 @@ export function MapView(props: Props) {
   }, [loaded, geo])
 
   return (
-    <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${!activeTrail && !activeStop && !editing && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
+    <div className={`map ${revealed ? '' : 'map--veiled'} ${far && !editing ? 'map--far' : ''} ${homeInk ? 'map--ink' : ''} ${home && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
       <svg ref={inkRef} className="map__ink" aria-hidden="true">
         {trails.map((t) => (
