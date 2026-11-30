@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Lightbox, type Photo } from './Lightbox'
 import { sized } from './lib/image'
@@ -206,6 +206,7 @@ function AudioDial({
   onBack,
   onFast,
   onForward,
+  onExit,
 }: {
   /** The story this plays. */
   name: string
@@ -219,26 +220,52 @@ function AudioDial({
   onBack?: () => void
   /** Switch the faster speed on or off. */
   onFast: () => void
+  onExit?: () => void
   onForward: () => void
 }) {
+  const label = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    const el = label.current
+    if (!el) return
+    const fit = () => {
+      el.style.fontSize = ''
+      if (el.clientWidth && el.scrollWidth > el.clientWidth) {
+        const size = parseFloat(getComputedStyle(el).fontSize)
+        el.style.fontSize = `${Math.floor(size * el.clientWidth / el.scrollWidth)}px`
+      }
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(el.parentElement!)
+    document.fonts.addEventListener('loadingdone', fit)
+    return () => {
+      observer.disconnect()
+      document.fonts.removeEventListener('loadingdone', fit)
+    }
+  }, [name])
   const chevrons = (d: string) => (
     <svg viewBox="0 0 22 20" width="22" height="20" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
   )
   return (
-    <div className="dial">
-      <p className="dial__status">{playing ? 'Playing' : 'Listen'}</p>
-      <p className="dial__name">{name}</p>
-      <div className="dial__buttons">
-        <button className="dial__step" onClick={onBack} disabled={!onBack} aria-label="Go back 5 seconds" title="Go back 5 seconds">{chevrons('M10 2 L3 10 L10 18 M19 2 L12 10 L19 18')}</button>
-        <button className="tour__play dial__play" onClick={onToggle} aria-label={playing ? 'Pause the story' : 'Play the story'}>
-          {playing ? <span className="pause" aria-hidden="true" /> : <span className="play" aria-hidden="true" />}
-        </button>
-        <button className="dial__step" onClick={onForward} aria-label="Go forward 10 seconds" title="Go forward 10 seconds">{chevrons('M3 2 L10 10 L3 18 M12 2 L19 10 L12 18')}</button>
+    <div className="player-column">
+      <div className="dial">
+        <div className="dial__buttons">
+          <button className="dial__step" onClick={onBack} disabled={!onBack} aria-label="Go back 5 seconds" title="Go back 5 seconds">{chevrons('M10 2 L3 10 L10 18 M19 2 L12 10 L19 18')}</button>
+          <button className="tour__play dial__play" onClick={onToggle} aria-label={playing ? 'Pause the story' : 'Play the story'}>
+            {playing ? <span className="pause" aria-hidden="true" /> : <span className="play" aria-hidden="true" />}
+          </button>
+          <button className="dial__step" onClick={onForward} aria-label="Go forward 10 seconds" title="Go forward 10 seconds">{chevrons('M3 2 L10 10 L3 18 M12 2 L19 10 L12 18')}</button>
+        </div>
+        <div className="dial__bar" role="progressbar" aria-label="Story progress" aria-valuenow={Math.round(progress * 100)}>
+          <i className="dial__progress" style={{ transform: `scaleX(${progress})` }} />
+        </div>
+        <p className="dial__status">{playing ? 'Now playing' : 'Listen'}</p>
+        <p ref={label} className="dial__name">{name}</p>
       </div>
-      <div className="dial__bar" role="progressbar" aria-label="Story progress" aria-valuenow={Math.round(progress * 100)}>
-        <i className="dial__progress" style={{ transform: `scaleX(${progress})` }} />
-      </div>
-      <button className="dial__speed" onClick={onFast} aria-pressed={!!fast}>Faster narrative · 1.9×</button>
+      <button className="narrative-action" onClick={onFast} aria-pressed={!!fast} aria-label="Faster narrative · 1.9×">
+        <span aria-hidden="true">⏩︎</span> Faster narrative
+      </button>
+      {onExit && <button className="narrative-action" onClick={onExit}><span aria-hidden="true">×</span> End narrative</button>}
     </div>
   )
 }
@@ -531,6 +558,7 @@ export function TourCard({
           playing={playing}
           progress={progress}
           fast={fast}
+          onExit={onExit}
           onToggle={() => {
             // Stopping a story also puts it back to the usual speed.
             if (playing) setFast(false)
@@ -543,14 +571,15 @@ export function TourCard({
             if (!playing) onPlaying(true)
           }}
         />
-        <button className="tour__exit" onClick={onExit}>× End narrative</button>
-        <p className="tour__label">Guided tour<span>{trail.name}</span></p>
-        <p className="badge">
-          <span className="num">{stop.number}</span>
-          Stop {stop.number} of {stops.length}
-        </p>
-        <h1>{breakable(stop.title)}</h1>
-        {(stop.address || stop.subtitle) && <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>}
+        <header className="tour__details">
+          <p className="tour__label">Guided tour ·<span>{trail.name}</span></p>
+          <p className="badge">
+            <span className="num">{stop.number}</span>
+            Stop {stop.number} of {stops.length}
+          </p>
+          <h1>{breakable(stop.title)}</h1>
+          {(stop.address || stop.subtitle) && <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>}
+        </header>
       </div>
       {slides.length > 0 && (
         <div className={playing ? 'tour__photo' : 'tour__photo tour__photo--browse'}>

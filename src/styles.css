@@ -248,8 +248,6 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 /* ---------- guided tour: everything needed fits in the half-raised sheet ---------- */
 .tour__head { display: flow-root; margin-bottom: 12px; }
 .tour__label { margin: 4px 0 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
-/* Sits directly under the player card, in the same column. */
-.tour__exit { float: right; clear: right; width: 160px; min-height: 36px; margin: -4px 0 6px 14px; background: none; border: 0; padding: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.01em; color: var(--ink); text-align: center; white-space: nowrap; }
 .tour__photo { position: relative; height: 290px; margin-bottom: 14px; overflow: hidden; border: 1.5px solid var(--ink); border-radius: 10px; background: #2b2923; }
 /* Many of the photographs are portraits or documents, so each is shown whole on a dark mat. */
 .tour__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #2b2923; }
@@ -272,33 +270,31 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .tour .facts { font-size: 15px; margin-top: 2px; }
 
 /* ---------- the audio player ---------- */
-.dial {
-  float: right; width: 160px; margin: 0 0 10px 12px; padding: 10px;
-  background: #fff; color: var(--ink); border: 1px solid #d4d5d1; border-radius: 8px;
+.player-column { float: right; width: 150px; max-width: 50%; margin: 0 0 8px 12px; }
+.dial { background: var(--trail); color: #fff; padding: 12px 10px; border-radius: 20px; text-align: center; }
+.dial__buttons { display: flex; align-items: center; justify-content: center; }
+.dial__step, .dial__play { display: grid; place-items: center; padding: 0; border: 0; }
+.dial__step { flex: 1; min-width: 0; height: 44px; background: transparent; color: inherit; }
+.dial__step:disabled { opacity: 0.45; }
+.dial__play { width: 56px; height: 56px; border-radius: 50%; background: white; color: var(--trail); }
+.dial__play .play { margin-left: 3px; border-width: 10px 0 10px 16px; }
+.dial__play .pause { width: 16px; height: 20px; border-width: 0 5px; }
+.dial__bar { height: 5px; margin: 10px 2px 8px; border-radius: 6px; overflow: hidden; background: #ffffff55; }
+.dial__progress { display: block; height: 100%; background: #fff; transform-origin: left; transition: transform 0.3s linear; }
+.dial__status { margin: 0 0 3px; font: 700 10px/1.2 var(--sans); text-transform: uppercase; letter-spacing: .14em; }
+.dial__name { white-space: nowrap; margin: 0; font: 700 15px/1.2 var(--serif); }
+.narrative-action {
+  display: flex; gap: 4px; align-items: center; width: 100%; min-height: 28px; padding: 0 0 0 8px;
+  border: 0; background: none; color: #151410; font: 750 11px/1.2 var(--sans); text-transform: uppercase;
 }
-.dial__status {
-  display: table; margin: 0 0 4px; padding: 2px 6px; border-left: 3px solid var(--trail);
-  border-radius: 3px; background: color-mix(in srgb, var(--trail) 12%, white);
-  font: 700 10px/1.3 var(--sans); letter-spacing: 0.05em; text-transform: uppercase;
-}
-.dial__name { margin: 0 0 5px; font: 700 14px/1.25 var(--sans); }
-.dial__buttons { display: flex; align-items: center; justify-content: space-between; }
-.dial__step, .dial__play {
-  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0;
-  border-radius: 50%; background: transparent; color: var(--ink);
-}
-.dial__step:disabled { opacity: 0.35; }
-.dial__play { background: var(--ink); color: white; }
-.dial__play .play { margin-left: 3px; }
-.dial__bar { height: 4px; margin: 8px 0 4px; border-radius: 4px; overflow: hidden; background: #e8e8e5; }
-.dial__progress { display: block; height: 100%; background: var(--trail); transform-origin: left; transition: transform 0.3s linear; }
-.dial__speed {
-  width: 100%; min-height: 32px; background: white; border: 1px solid #bfc2bd;
-  border-radius: 4px; color: var(--ink); font: 650 12px/1.2 var(--sans);
-}
-.dial__speed[aria-pressed="true"] { color: white; background: var(--ink); }
+.narrative-action span { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; color: var(--paper); background: #151410; }
+.narrative-action[aria-pressed="true"] { text-decoration: underline; }
+.tour__head { display: grid; grid-template-columns: minmax(0, 1fr) min(150px, 46%); gap: 10px; align-items: start; }
+.tour__details { grid-area: 1 / 1; min-width: 0; }
+.tour__head .player-column { grid-area: 1 / 2; width: 100%; max-width: none; margin: 0; }
 .tour__label span { display: block; }
-.stop-head h1, .tour__head h1 { clear: both; overflow-wrap: anywhere; }
+.stop-head h1 { clear: both; }
+.tour__details h1 { overflow-wrap: anywhere; }
 .stop-top { display: flow-root; }
 h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: normal; }
 .prose h2, .prose h3, .prose h4 { overflow-wrap: normal; }
