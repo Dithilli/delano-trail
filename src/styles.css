@@ -302,7 +302,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
   --action-gray: #686862; border: 0; background: none; color: var(--action-gray); font: 750 13px/1.2 var(--sans); text-transform: uppercase;
 }
 .narrative-action span { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: var(--paper); background: var(--action-gray); }
-.narrative-action + .narrative-action { padding-bottom: 7px; }
+.narrative-action + .narrative-action { padding-bottom: 23px; }
 .narrative-action:disabled { opacity: 1; cursor: default; }
 .narrative-action[aria-pressed="true"] { text-decoration: underline; }
 .tour__head { display: grid; grid-template-columns: minmax(0, 1fr) min(150px, 46%); gap: 10px; align-items: start; }
