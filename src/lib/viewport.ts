@@ -6,7 +6,11 @@ export const WIDE = '(min-width: 900px)'
 export const SHEET_TOP = 68
 
 export function useViewport() {
-  const read = () => ({ wide: window.matchMedia(WIDE).matches, height: window.innerHeight })
+  const read = () => {
+    const wide = window.matchMedia(WIDE).matches
+    const topInset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0
+    return { wide, height: window.innerHeight - (wide ? 0 : topInset) }
+  }
   const [v, setV] = useState(read)
   useEffect(() => {
     const on = () => setV(read())

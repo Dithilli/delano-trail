@@ -57,8 +57,8 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 
 /* ---------- trail chips over the map ---------- */
 .chips {
-  position: absolute; top: calc(10px + var(--safe-top)); left: 0; z-index: 5;
-  display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0 12px 6px;
+  position: absolute; top: calc(3px + var(--safe-top)); left: 0; z-index: 5;
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 0 12px;
 }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
@@ -69,7 +69,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--trail); border: 1.5px solid var(--ink); }
 
 /* ---------- map controls: up top on a phone, the sheet owns the bottom ---------- */
-.chip--solid { background: #4a4b4a; color: #fff; }
+.chip--solid { background: #161616; border-color: #161616; color: #fff; }
 .maplibregl-ctrl-top-right { top: calc(60px + var(--safe-top)); }
 /* The find-me button waits until a trail or stop is open. */
 .map--all .maplibregl-ctrl-geolocate { display: none; }

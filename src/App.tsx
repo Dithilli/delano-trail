@@ -108,11 +108,6 @@ export function App() {
       />
 
       <nav className="chips" aria-label="Trails">
-        <StopSearch stops={stops} trails={trails} onToggle={setSearchOpen} onSelect={(slug) => {
-          setTour(null)
-          setSnap('half')
-          go({ view: 'stop', slug })
-        }} />
         <button className="chip chip--solid" onClick={() => {
           // Always back to the basic home view: the map resets even if home is already showing.
           setHomeKey((k) => k + 1)
@@ -120,6 +115,11 @@ export function App() {
           panel.current?.scrollTo({ top: 0 })
           go({ view: 'home' })
         }}>All trails</button>
+        <StopSearch stops={stops} trails={trails} onToggle={setSearchOpen} onSelect={(slug) => {
+          setTour(null)
+          setSnap('half')
+          go({ view: 'stop', slug })
+        }} />
       </nav>
 
       {near && !editing && (
