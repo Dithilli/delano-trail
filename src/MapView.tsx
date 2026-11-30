@@ -72,7 +72,6 @@ export function MapView(props: Props) {
   const wasHome = useRef(true)
   const [explored, setExplored] = useState(false)
   const home = !activeTrail && !activeStop && !editing
-  const showInk = !editing
   const firstHomeTap = useRef(true)
   const flight = useRef<{ target: object; until: number; curve: number } | null>(null)
   const fly = (target: object, duration: number, curve: number) => {
@@ -145,12 +144,7 @@ export function MapView(props: Props) {
       if (hits[0] && !guarded) handlers.current.onSelectTrail(hits[0])
       else handlers.current.onMapTap()
     })
-    const onZoom = () => {
-      setFar(map.getZoom() < FAR_ZOOM)
-      // Pins stay small while the map is wide and grow to full size as the visitor zooms in.
-      const grow = Math.min(1, Math.max(0, (map.getZoom() - 17) / 1.2))
-      el.current?.parentElement?.style.setProperty('--pin', (0.72 + 0.28 * grow).toFixed(3))
-    }
+    const onZoom = () => setFar(map.getZoom() < FAR_ZOOM)
     map.on('zoom', onZoom)
     // The home view hides the pins until the visitor touches the map.
     const explore = () => {
@@ -191,7 +185,7 @@ export function MapView(props: Props) {
         map.addLayer({
           id: `trail-line-${t.id}`, type: 'line', source: `trail-${t.id}`,
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': t.color, 'line-width': width(0), 'line-gradient': hidden },
+          paint: { 'line-color': t.color, 'line-width': TRAIL_WIDTH, 'line-layer-blend': 'multiply', 'line-opacity': 0.78, 'line-gradient': hidden },
         }, 'street-name')
       }
       setLoaded(true)
@@ -416,55 +410,20 @@ export function MapView(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bottomInset, wide, loaded])
 
-  // Keep the native route layers available for hit testing under the colored overlay.
+  // Route layers sit below the street labels; numbered HTML markers sit above the map canvas.
   useEffect(() => {
     const map = mapRef.current
     if (!map || !loaded) return
     for (const t of trails) {
       const dim = activeTrail && activeTrail !== t.id
-      map.setPaintProperty(`trail-line-${t.id}`, 'line-width', TRAIL_WIDTH)
-      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', showInk ? 0.01 : dim ? 0.18 : 0.78)
+      map.setPaintProperty(`trail-line-${t.id}`, 'line-opacity', dim ? 0.18 : 0.78)
       map.setLayoutProperty(`trail-case-${t.id}`, 'visibility', 'none')
     }
-  }, [loaded, activeTrail, showInk, trails])
-
-  const inkRef = useRef<SVGSVGElement>(null)
-  useEffect(() => {
-    const map = mapRef.current
-    const svg = inkRef.current
-    if (!map || !svg || !loaded) return
-    const paint = () => {
-      // Screen positions of every trail's lines.
-      const drawn: Record<string, { x: number; y: number }[][]> = {}
-      for (const [id, lines] of Object.entries(geo.trails)) {
-        drawn[id] = lines.map((line) => line.map((at) => { const q = map.project(at as [number, number]); return { x: q.x, y: q.y } }))
-      }
-      svg.querySelectorAll('path').forEach((path) => {
-        const id = path.dataset.trail ?? ''
-        path.setAttribute('d', (drawn[id] ?? []).map((line) => line.map((q, n) =>
-          `${n ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('')).join(''))
-      })
-    }
-    paint()
-    map.on('move', paint)
-    map.on('resize', paint)
-    return () => { map.off('move', paint); map.off('resize', paint) }
-  }, [loaded, geo])
+  }, [loaded, activeTrail, trails])
 
   return (
-    <div className={`map ${revealed ? '' : 'map--veiled'} ${(far || home) && !editing ? 'map--far' : ''} ${showInk ? 'map--ink' : ''} ${home && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
+    <div className={`map ${revealed ? '' : 'map--veiled'} ${(far || home) && !editing ? 'map--far' : ''} ${home && !explored ? 'map--home' : ''} ${!activeTrail && !activeStop && !editing ? 'map--all' : ''}`}>
       <div ref={el} className="map__canvas" aria-label="Map of the Spirit of Community Trail" />
-      <svg ref={inkRef} className="map__ink" aria-hidden="true">
-        <defs>
-          {trails.map((t) => <path key={t.id} id={`ink-${t.id}`} data-trail={t.id} />)}
-          <g id="trail-inks" fill="none" strokeWidth={TRAIL_WIDTH} strokeLinecap="round" strokeLinejoin="round">
-            {trails.map((t) => <use key={t.id} href={`#ink-${t.id}`} stroke={t.color}
-              opacity={activeTrail && activeTrail !== t.id ? 0.18 : 1} />)}
-          </g>
-        </defs>
-        <use href="#trail-inks" className="ink-blend" />
-        <use href="#trail-inks" opacity="0.32" />
-      </svg>
     </div>
   )
 }
