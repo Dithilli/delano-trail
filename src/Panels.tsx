@@ -220,7 +220,7 @@ function AudioDial({
   onBack?: () => void
   /** Switch the faster speed on or off. */
   onFast: () => void
-  onExit?: () => void
+  onExit: () => void
   onForward: () => void
 }) {
   const label = useRef<HTMLParagraphElement>(null)
@@ -265,8 +265,28 @@ function AudioDial({
       <button className="narrative-action" onClick={onFast} aria-pressed={!!fast} aria-label="Faster narrative · 1.9×">
         <span aria-hidden="true">⏩︎</span> Faster narrative
       </button>
-      {onExit && <button className="narrative-action" onClick={onExit}><span aria-hidden="true">×</span> End narrative</button>}
+      <button className="narrative-action" onClick={onExit}><span aria-hidden="true">×</span> End narrative</button>
     </div>
+  )
+}
+
+function NarrativeHeading({ stop, trail, count, onTrail }: {
+  stop: Stop
+  trail: Trail
+  count: number
+  onTrail?: () => void
+}) {
+  return (
+    <header className="tour__details">
+      <p className="tour__label">Guided tour ·<span>{onTrail ? <button onClick={onTrail}>{trail.name}</button> : trail.name}</span></p>
+      <p className="badge">
+        <span className="num">{stop.number}</span>
+        Stop {stop.number} of {count}
+        {stop.nonprofit && <span className="tag">Nonprofit</span>}
+      </p>
+      <h1>{breakable(stop.title)}</h1>
+      {(stop.address || stop.subtitle) && <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>}
+    </header>
   )
 }
 
@@ -305,7 +325,7 @@ export function StopPanel({
 
   return (
     <article className="view stop" style={trailVar(trail)} ref={root}>
-      <div className="stop-top">
+      <div className="tour__head">
         <AudioDial
           name={audioNames[stop.slug] ?? stop.name}
           playing={false}
@@ -313,19 +333,9 @@ export function StopPanel({
           onToggle={() => onTour()}
           onForward={() => onTour(false, 10)}
           onFast={() => onTour(true)}
+          onExit={() => go({ view: 'trail', trail: trail.id })}
         />
-        <button className="back" onClick={() => go({ view: 'trail', trail: trail.id })}>← {trail.name}</button>
-        <header className="stop-head">
-          <p className="badge">
-            <span className="num">{stop.number}</span>
-            {trail.name}
-            {stop.nonprofit && <span className="tag">Nonprofit</span>}
-          </p>
-          <h1>{breakable(stop.title)}</h1>
-          {(stop.address || stop.subtitle) && (
-            <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>
-          )}
-        </header>
+        <NarrativeHeading stop={stop} trail={trail} count={siblings.length} onTrail={() => go({ view: 'trail', trail: trail.id })} />
       </div>
       {stop.hero && (
         <button className="hero" onClick={() => setOpen(0)} aria-label="View photograph">
@@ -571,15 +581,7 @@ export function TourCard({
             if (!playing) onPlaying(true)
           }}
         />
-        <header className="tour__details">
-          <p className="tour__label">Guided tour ·<span>{trail.name}</span></p>
-          <p className="badge">
-            <span className="num">{stop.number}</span>
-            Stop {stop.number} of {stops.length}
-          </p>
-          <h1>{breakable(stop.title)}</h1>
-          {(stop.address || stop.subtitle) && <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>}
-        </header>
+        <NarrativeHeading stop={stop} trail={trail} count={stops.length} />
       </div>
       {slides.length > 0 && (
         <div className={playing ? 'tour__photo' : 'tour__photo tour__photo--browse'}>

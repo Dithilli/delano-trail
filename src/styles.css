@@ -186,7 +186,7 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .stop { display: flex; flex-direction: column; }
 .badge { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
 .tag { padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); font-size: 11px; }
-.stop-head h1 { font-size: 24px; letter-spacing: -0.01em; }
+.stop .tour__details h1 { font-size: 24px; letter-spacing: -0.01em; }
 .facts { margin: 6px 0 0; font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--ink-soft); }
 .hero {
   position: relative; display: block; align-self: stretch; margin: 16px calc(var(--gutter) * -1) 0; padding: 0; height: 210px; overflow: hidden;
@@ -293,9 +293,9 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .tour__details { grid-area: 1 / 1; min-width: 0; }
 .tour__head .player-column { grid-area: 1 / 2; width: 100%; max-width: none; margin: 0; }
 .tour__label span { display: block; }
-.stop-head h1 { clear: both; }
+.tour__label button { padding: 0; border: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; }
 .tour__details h1 { overflow-wrap: anywhere; }
-.stop-top { display: flow-root; }
+.tour__details .badge { flex-wrap: wrap; }
 h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: normal; }
 .prose h2, .prose h3, .prose h4 { overflow-wrap: normal; }
 .tour__summary { margin: 0 0 8px; font-size: 17px; }
@@ -361,7 +361,7 @@ h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: 
   .back { margin-bottom: 14px; }
 
   .hero { height: 250px; }
-  .stop-head h1 { font-size: 30px; }
+  .stop .tour__details h1 { font-size: 30px; }
 
   .tour__photo { height: 320px; margin-bottom: 20px; border-radius: 6px; }
   .tour h1 { font-size: 30px; }
