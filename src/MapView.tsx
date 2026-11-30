@@ -107,6 +107,7 @@ export function MapView(props: Props) {
     const corner = wide ? 'bottom-right' : 'top-right'
     const locate = new GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true })
     locate.on('geolocate', (e) => handlers.current.onLocate([e.coords.longitude, e.coords.latitude]))
+    map.addControl(new NavigationControl({ showZoom: false }), 'top-left')
     if (wide) map.addControl(new NavigationControl({ showCompass: false }), corner)
     map.addControl(locate, corner)
     map.addControl(new AttributionControl({ compact: true }), wide ? 'bottom-right' : 'top-left')
