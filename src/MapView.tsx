@@ -10,8 +10,17 @@ import type { Geo, LngLat, Stop, Trail } from './types'
 setWorkerUrl(workerUrl)
 
 const DOWNTOWN: LngLat = [-93.7885, 45.0425]
-/** The home view on a phone: close in on downtown, where the trails meet. */
-const HOME_PHONE = { center: [-93.78949, 45.04186] as LngLat, zoom: 15.2, pitch: 0, bearing: 0 }
+/** Frame Central Park through Railroad Avenue above the half-open home sheet. */
+function phoneHomeCamera(width: number, mapHeight: number) {
+  // The reference phone shows a 393 × 289 px map above the sheet.
+  const scale = Math.min(width / 393, mapHeight / 289)
+  return {
+    center: [-93.7891, 45.04353] as LngLat,
+    zoom: 14.02 + Math.log2(Math.max(0.25, scale)),
+    pitch: 0,
+    bearing: 0,
+  }
+}
 const CLEAR = 'rgba(0,0,0,0)'
 const INK = '#2b2923'
 /** Below this zoom, stops shrink to dots and the trail lines carry the map. */
@@ -372,7 +381,7 @@ export function MapView(props: Props) {
     const cam = map.cameraForBounds(box, { maxZoom: 17.6 })
     if (!cam) return
     const target = !activeTrail && !handlers.current.wide
-      ? HOME_PHONE
+      ? phoneHomeCamera(map.getContainer().clientWidth, map.getContainer().clientHeight - handlers.current.bottomInset)
       : { center: cam.center, zoom: (cam.zoom ?? 15) - 0.25, pitch: activeTrail ? 50 : 0, bearing: activeTrail ? 14 : 0 }
     if (still) {
       map.jumpTo(target)
