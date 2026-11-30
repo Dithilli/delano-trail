@@ -279,7 +279,7 @@ function NarrativeHeading({ stop, trail, count }: {
   return (
     <header className="tour__details">
       <p className="tour__label">
-        <a href={toHash({ view: 'trail', trail: trail.id })}><span aria-hidden="true">←</span> Back to {trail.name.replace(/ Trail$/, '')} List</a>
+        <a href={toHash({ view: 'trail', trail: trail.id })}><span aria-hidden="true">←</span> Back to {trail.name}</a>
       </p>
       <p className="badge">
         <span className="num">{stop.number}</span>
