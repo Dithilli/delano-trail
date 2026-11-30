@@ -197,6 +197,8 @@ const audioNames: Record<string, string> = {
   'lsi-big-rock-park': 'Big Rock Park',
 }
 
+const FAST_NARRATION_SPEED = 1.5
+
 function AudioDial({
   name,
   playing,
@@ -260,7 +262,7 @@ function AudioDial({
         <p className="dial__status">{playing ? 'Now playing' : 'Listen'}</p>
         <p ref={label} className="dial__name">{name}</p>
       </div>
-      <button className="narrative-action" aria-pressed={speed === 2} title="Double narration speed" onClick={() => onSpeed(speed === 2 ? 1 : 2)}>
+      <button className="narrative-action" aria-pressed={speed === FAST_NARRATION_SPEED} title={`Play at ${FAST_NARRATION_SPEED}× speed`} onClick={() => onSpeed(speed === FAST_NARRATION_SPEED ? 1 : FAST_NARRATION_SPEED)}>
         <span aria-hidden="true">⏩︎</span> Faster narrative
       </button>
       <button className="narrative-action" onClick={onEndNarrative} disabled={!onEndNarrative}><span aria-hidden="true">×</span> End narrative</button>
