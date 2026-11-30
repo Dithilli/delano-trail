@@ -299,16 +299,16 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .dial__name { white-space: nowrap; margin: 0; font: 700 15px/1.2 var(--serif); }
 .narrative-action {
   display: flex; gap: 4px; align-items: center; width: 100%; min-height: 44px; padding: 3px 0 3px 4px; text-align: left;
-  border: 0; background: none; color: #151410; font: 750 13px/1.2 var(--sans); text-transform: uppercase;
+  --action-gray: #686862; border: 0; background: none; color: var(--action-gray); font: 750 13px/1.2 var(--sans); text-transform: uppercase;
 }
-.narrative-action span { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: var(--paper); background: #151410; }
-.narrative-action:disabled { opacity: 0.55; cursor: default; }
+.narrative-action span { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; color: var(--paper); background: var(--action-gray); }
+.narrative-action + .narrative-action { padding-bottom: 7px; }
+.narrative-action:disabled { opacity: 1; cursor: default; }
 .narrative-action[aria-pressed="true"] { text-decoration: underline; }
 .tour__head { display: grid; grid-template-columns: minmax(0, 1fr) min(150px, 46%); gap: 10px; align-items: start; }
 .tour__details { grid-area: 1 / 1; min-width: 0; }
 .tour__head .player-column { grid-area: 1 / 2; width: 100%; max-width: none; margin: 0; }
-.tour__label span { display: block; }
-.tour__label button { padding: 0; border: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.tour__label a { display: block; width: fit-content; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
 .tour__details h1 { overflow-wrap: anywhere; }
 .tour__details .badge { flex-wrap: wrap; }
 h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: normal; }

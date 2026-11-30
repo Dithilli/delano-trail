@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, 
 import { createPortal } from 'react-dom'
 import { Lightbox, type Photo } from './Lightbox'
 import { sized } from './lib/image'
-import type { Route } from './lib/route'
+import { toHash, type Route } from './lib/route'
 import { excerpt, plain } from './lib/text'
 import type { Block, Stop, Trail } from './types'
 
@@ -264,22 +264,23 @@ function AudioDial({
         <p ref={label} className="dial__name">{name}</p>
       </div>
       <button className="narrative-action" aria-pressed={speed === FAST_NARRATION_SPEED} title={`Play at ${FAST_NARRATION_SPEED}× speed`} onClick={() => onSpeed(speed === FAST_NARRATION_SPEED ? 1 : FAST_NARRATION_SPEED)}>
-        <span aria-hidden="true">⏩︎</span> Faster narrative
+        <span aria-hidden="true"><svg width="12" height="10" viewBox="0 0 12 10" fill="currentColor"><path d="M0 0 6 5 0 10ZM6 0l6 5-6 5Z" /></svg></span> Faster narrative
       </button>
       <button className="narrative-action" onClick={onEndNarrative} disabled={!onEndNarrative}><span aria-hidden="true">×</span> End narrative</button>
     </div>
   )
 }
 
-function NarrativeHeading({ stop, trail, count, onTrail }: {
+function NarrativeHeading({ stop, trail, count }: {
   stop: Stop
   trail: Trail
   count: number
-  onTrail?: () => void
 }) {
   return (
     <header className="tour__details">
-      <p className="tour__label">Guided tour ·<span>{onTrail ? <button onClick={onTrail}>{trail.name}</button> : trail.name}</span></p>
+      <p className="tour__label">Guided tour
+        <a href={toHash({ view: 'trail', trail: trail.id })}><span aria-hidden="true">←</span> Go to {trail.name}</a>
+      </p>
       <p className="badge">
         <span className="num">{stop.number}</span>
         Stop {stop.number} of {count}
@@ -335,7 +336,7 @@ export function StopPanel({
           onForward={() => onTour(1, 10)}
           onSpeed={(rate) => onTour(rate)}
         />
-        <NarrativeHeading stop={stop} trail={trail} count={siblings.length} onTrail={() => go({ view: 'trail', trail: trail.id })} />
+        <NarrativeHeading stop={stop} trail={trail} count={siblings.length} />
       </div>
       {stop.hero && (
         <button className="hero" onClick={() => setOpen(0)} aria-label="View photograph">
