@@ -285,8 +285,8 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .dial__step { width: 36px; border-radius: 12px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--on); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)); }
 .dial--ink .dial__step { filter: none; }
 .dial__step:disabled { opacity: 0.35; }
-/* The faster speed is on. */
-.dial__step--on { background: color-mix(in srgb, var(--on) 28%, transparent); }
+.dial__speed { width: 100%; min-height: 36px; padding: 4px; margin: 0 0 8px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font: 700 12px/1.2 var(--sans); }
+.dial__speed[aria-pressed="true"] { background: color-mix(in srgb, var(--on) 28%, transparent); }
 .dial__step:active:not(:disabled) { transform: scale(0.85); }
 .dial__play {
   width: 58px; height: 58px; display: grid; place-items: center; padding: 0;
@@ -299,11 +299,11 @@ h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.1; margin: 
 .dial--playing .dial__play { animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--on) 32%, transparent); } }
 .dial__bar { height: 5px; margin: 11px 0 9px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--on) 30%, transparent); }
-.dial__progress { display: block; height: 100%; background: var(--on); transform: scaleX(0); transform-origin: left; animation: fill linear both; transition: transform 0.3s linear; }
-@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dial__progress { display: block; height: 100%; background: var(--on); transform: scaleX(0); transform-origin: left; transition: transform 0.3s linear; }
 .dial__name { margin: 0; font: 600 15px/1.2 var(--serif); color: var(--on); }
 .dial__name small { display: block; margin-bottom: 3px; font: 700 10px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--on); opacity: 0.85; }
-/* Titles share their line with the player, so they run a little smaller. A heading never breaks inside a word. */
+.tour__label span { display: block; }
+.stop-head h1, .tour__head h1 { clear: both; overflow-wrap: anywhere; }
 .stop-top { display: flow-root; }
 h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: normal; }
 .prose h2, .prose h3, .prose h4 { overflow-wrap: normal; }
@@ -394,7 +394,6 @@ h1, h2, h3, h4, .dial__name { hyphens: none; overflow-wrap: normal; word-break: 
 /* People who ask for less motion get the content without the show. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-  .dial__progress { animation-duration: 16s !important; }
   .dial--playing .dial__play { animation: none !important; }
   .reveal { opacity: 1; transform: none; }
 }

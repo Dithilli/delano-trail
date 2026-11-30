@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Lightbox, type Photo } from './Lightbox'
 import { sized } from './lib/image'
@@ -158,56 +158,17 @@ function captionFor(body: Block[], i: number): string | undefined {
 /** Let a title break after a slash, which is punctuation, but never inside a word. */
 const breakable = (text: string) => text.replace(/\//g, '/\u200b')
 
-/**
- * A stop's title beside the audio player. Words are never split, so when the
- * longest word is wider than the room left of the player, the whole title is
- * set a little smaller until that word fits.
- */
-function FitTitle({ text }: { text: string }) {
-  const ref = useRef<HTMLHeadingElement>(null)
-  useLayoutEffect(() => {
-    const h = ref.current
-    const box = h?.closest<HTMLElement>('.stop-top, .tour__head')
-    if (!h || !box) return
-    const fit = () => {
-      h.style.fontSize = ''
-      const player = box.querySelector<HTMLElement>('.dial')
-      const room = box.clientWidth - (player ? player.offsetWidth + 16 : 0)
-      const pen = document.createElement('canvas').getContext('2d')
-      if (!pen || room <= 0) return
-      const style = getComputedStyle(h)
-      pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-      const widest = Math.max(...text.split(/[\s/]+|(?<=-)/).map((w) => pen.measureText(w).width)) + 4
-      if (widest > room) h.style.fontSize = `${Math.max(15, Math.floor((parseFloat(style.fontSize) * room) / widest))}px`
-    }
-    fit()
-    const watch = new ResizeObserver(fit)
-    watch.observe(box)
-    document.fonts?.ready.then(fit)
-    return () => watch.disconnect()
-  }, [text])
-  return <h1 ref={ref}>{breakable(text)}</h1>
-}
-
-/**
- * The audio player: one card in the top-right corner of a stop. Go back, play and
- * the faster speed in a row, a bar that fills as the story plays, and the story's name.
- */
 function AudioDial({
-  id,
   name,
   dark,
   playing,
   progress,
-  timed,
   fast,
   onToggle,
   onBack,
   onFast,
-  onTimedEnd,
+  onForward,
 }: {
-  /** Changes with the stop, so the bar starts again. */
-  id: string
   /** The story this plays. */
   name: string
   /** A pale trail colour (yellow): print in ink instead of white. */
@@ -215,8 +176,6 @@ function AudioDial({
   playing: boolean
   /** 0..1 through a recording. */
   progress: number
-  /** No recording: the bar fills on a timer instead. */
-  timed?: boolean
   /** The story is playing at the faster speed. */
   fast?: boolean
   onToggle: () => void
@@ -224,7 +183,7 @@ function AudioDial({
   onBack?: () => void
   /** Switch the faster speed on or off. */
   onFast: () => void
-  onTimedEnd?: () => void
+  onForward: () => void
 }) {
   const chevrons = (d: string) => (
     <svg viewBox="0 0 22 20" width="22" height="20" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -236,18 +195,12 @@ function AudioDial({
         <button className="tour__play dial__play" onClick={onToggle} aria-label={playing ? 'Pause the story' : 'Play the story'}>
           {playing ? <span className="pause" aria-hidden="true" /> : <span className="play" aria-hidden="true" />}
         </button>
-        <button className={`dial__step${fast ? ' dial__step--on' : ''}`} onClick={onFast} aria-pressed={!!fast} aria-label="Play faster" title={fast ? 'Back to the usual speed' : 'Play faster'}>{chevrons('M3 2 L10 10 L3 18 M12 2 L19 10 L12 18')}</button>
+        <button className="dial__step" onClick={onForward} aria-label="Go forward 10 seconds" title="Go forward 10 seconds">{chevrons('M3 2 L10 10 L3 18 M12 2 L19 10 L12 18')}</button>
       </div>
-      <div className="dial__bar" role="progressbar" aria-label="How far through this story">
-        <i
-          key={id}
-          className="dial__progress"
-          style={timed
-            ? { animationDuration: `${TOUR_SECONDS / (fast ? FAST_PACE / PACE : 1)}s`, animationPlayState: playing ? 'running' : 'paused' }
-            : { animation: 'none', transform: `scaleX(${progress})` }}
-          onAnimationEnd={timed ? onTimedEnd : undefined}
-        />
+      <div className="dial__bar" role="progressbar" aria-label="Story progress" aria-valuenow={Math.round(progress * 100)}>
+        <i className="dial__progress" style={{ transform: `scaleX(${progress})` }} />
       </div>
+      <button className="dial__speed" onClick={onFast} aria-pressed={!!fast}>Faster narrative · 1.9×</button>
       <p className="dial__name"><small>{playing ? (fast ? 'Now playing · Faster' : 'Now playing') : 'Listen'}</small>{breakable(name)}</p>
     </div>
   )
@@ -265,7 +218,7 @@ export function StopPanel({
   trail: Trail
   siblings: Stop[]
   /** Start this stop's story, at the faster speed if asked. */
-  onTour: (fast?: boolean) => void
+  onTour: (fast?: boolean, startAt?: number) => void
   /** undefined while the trail's stories are loading, null if they failed to load. */
   body: Block[] | null | undefined
   go: Go
@@ -290,12 +243,12 @@ export function StopPanel({
     <article className="view stop" style={trailVar(trail)} ref={root}>
       <div className="stop-top">
         <AudioDial
-          id={stop.slug}
           name={stop.name}
           dark={trail.id === 'yellow'}
           playing={false}
           progress={0}
           onToggle={() => onTour()}
+          onForward={() => onTour(false, 10)}
           onFast={() => onTour(true)}
         />
         <button className="back" onClick={() => go({ view: 'trail', trail: trail.id })}>← {trail.name}</button>
@@ -305,7 +258,7 @@ export function StopPanel({
             {trail.name}
             {stop.nonprofit && <span className="tag">Nonprofit</span>}
           </p>
-          <FitTitle text={stop.title} />
+          <h1>{breakable(stop.title)}</h1>
           {(stop.address || stop.subtitle) && (
             <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>
           )}
@@ -388,9 +341,7 @@ export function StopPanel({
   )
 }
 
-/** Every recording plays a little brisker than it was read; the right arrows make it faster still. */
-const PACE = 1.2
-const FAST_PACE = 1.5
+const FAST_PACE = 1.9
 
 export const TOUR_SECONDS = 16
 /** How long each photograph holds during a story. */
@@ -418,6 +369,7 @@ export function TourCard({
   body,
   playing,
   startFast,
+  startAt = 0,
   onPlaying,
   onDone,
   onRead,
@@ -432,6 +384,7 @@ export function TourCard({
   playing: boolean
   /** Begin at the faster speed. */
   startFast?: boolean
+  startAt?: number
   onPlaying: (p: boolean) => void
   /** The story has finished: playback stops here and waits for the visitor. */
   onDone: () => void
@@ -445,23 +398,42 @@ export function TourCard({
   // Each finished play-through starts a new round, which empties the progress bar.
   const [round, setRound] = useState(0)
   const [fast, setFast] = useState(!!startFast)
-  // A timed story has no recording to wind back, so going back starts its bar again.
-  const [again, setAgain] = useState(0)
-  const back = () => {
-    const player = audio.current
-    if (!narrated || !player) setAgain((n) => n + 1)
-    else {
-      player.currentTime = Math.max(0, player.currentTime - 5)
-      if (player.duration > 0) setProgress(player.currentTime / player.duration)
-    }
-    // Going back always carries on playing from there.
-    if (!playing) onPlaying(true)
-  }
+  const elapsed = useRef(startAt)
+  const initialSeek = useRef(startAt)
   const finish = () => {
+    elapsed.current = 0
+    if (audio.current) audio.current.currentTime = 0
+    setFast(false)
     setRound((r) => r + 1)
     setProgress(0)
     onDone()
   }
+  const seek = (seconds: number) => {
+    const player = audio.current
+    const duration = narrated ? player?.duration : TOUR_SECONDS
+    if (!duration || !Number.isFinite(duration)) return
+    const current = narrated && player ? player.currentTime : elapsed.current
+    const next = Math.max(0, Math.min(duration, current + seconds))
+    if (next === duration) return finish()
+    if (player) player.currentTime = next
+    elapsed.current = next
+    setProgress(next / duration)
+  }
+  const tick = useEffectEvent((seconds: number) => {
+    elapsed.current += seconds
+    if (elapsed.current >= TOUR_SECONDS) finish()
+    else setProgress(elapsed.current / TOUR_SECONDS)
+  })
+  useEffect(() => {
+    if (narrated || !playing) return
+    let last = performance.now()
+    const timer = window.setInterval(() => {
+      const now = performance.now()
+      tick((now - last) / 1000 * (fast ? FAST_PACE : 1))
+      last = now
+    }, 100)
+    return () => window.clearInterval(timer)
+  }, [narrated, playing, fast])
 
   // While the story plays, its photographs take turns.
   const slides = useMemo(() => {
@@ -501,13 +473,17 @@ export function TourCard({
     const player = audio.current
     if (!player) return
     // Set both: starting playback resets the rate to the default.
-    player.defaultPlaybackRate = fast ? FAST_PACE : PACE
-    player.playbackRate = fast ? FAST_PACE : PACE
+    player.defaultPlaybackRate = fast ? FAST_PACE : 1
+    player.playbackRate = fast ? FAST_PACE : 1
   }, [fast, narrated])
 
   return (
     <article className="view tour" style={trailVar(trail)}>
       {narrated && <audio key={stop.slug} ref={audio} src={`./narration/${stop.slug}.mp3`} onEnded={finish}
+        onLoadedMetadata={({ currentTarget }) => {
+          if (initialSeek.current) currentTarget.currentTime = Math.min(initialSeek.current, currentTarget.duration)
+          initialSeek.current = 0
+        }}
         onError={() => setFailed(true)}
         onTimeUpdate={(event) => {
           const player = event.currentTarget
@@ -515,29 +491,30 @@ export function TourCard({
         }} />}
       <div className="tour__head">
         <AudioDial
-          id={`${stop.slug}-${round}-${again}`}
           name={stop.name}
           dark={trail.id === 'yellow'}
           playing={playing}
           progress={progress}
-          timed={!narrated}
           fast={fast}
           onToggle={() => {
             // Stopping a story also puts it back to the usual speed.
             if (playing) setFast(false)
             onPlaying(!playing)
           }}
-          onBack={back}
-          onFast={() => setFast((f) => !f)}
-          onTimedEnd={finish}
+          onBack={() => seek(-5)}
+          onForward={() => seek(10)}
+          onFast={() => {
+            setFast(!fast)
+            if (!playing) onPlaying(true)
+          }}
         />
         <button className="tour__exit" onClick={onExit}>× End narrative</button>
-        <p className="tour__label">Guided tour · {trail.name}</p>
+        <p className="tour__label">Guided tour<span>{trail.name}</span></p>
         <p className="badge">
           <span className="num">{stop.number}</span>
           Stop {stop.number} of {stops.length}
         </p>
-        <FitTitle text={stop.title} />
+        <h1>{breakable(stop.title)}</h1>
         {(stop.address || stop.subtitle) && <p className="facts">{[stop.address, stop.subtitle].filter(Boolean).join(' · ')}</p>}
       </div>
       {slides.length > 0 && (
