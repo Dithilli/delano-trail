@@ -33,7 +33,7 @@ export function App() {
   const [route, go] = useRoute()
   const [geo, setGeo] = useState<Geo>(geoData as unknown as Geo)
   const [near, setNear] = useState<{ stop: Stop; metres: number } | null>(null)
-  const [tour, setTour] = useState<{ playing: boolean; fast?: boolean; startAt?: number } | null>(null)
+  const [tour, setTour] = useState<{ playing: boolean; speed?: number; startAt?: number } | null>(null)
   const panel = useRef<HTMLDivElement>(null)
   const { wide, height } = useViewport()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -147,16 +147,15 @@ export function App() {
             stops={trailStops}
             body={body}
             playing={tour.playing && !searchOpen}
-            startFast={tour.fast}
+            startSpeed={tour.speed}
             startAt={tour.startAt}
             onPlaying={changePlayback}
             onDone={() => setTour({ playing: false })}
             onRead={() => { setTour(null); setSnap('full') }}
-            onExit={() => go({ view: 'trail', trail: trail.id })}
           />
         ) : stop && trail ? (
           <StopPanel key={stop.slug} stop={stop} trail={trail} siblings={trailStops} body={body} go={go}
-            onTour={(fast, startAt) => { setTour({ playing: true, fast, startAt }); setSnap('full'); panel.current?.scrollTo({ top: 0 }) }} />
+            onTour={(speed, startAt) => { setTour({ playing: true, speed, startAt }); setSnap('full'); panel.current?.scrollTo({ top: 0 }) }} />
         ) : trail ? (
           <TrailPanel
             key={trail.id}

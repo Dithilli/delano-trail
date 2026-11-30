@@ -201,28 +201,28 @@ function AudioDial({
   name,
   playing,
   progress,
-  fast,
+  speed = 1,
   onToggle,
   onBack,
-  onFast,
+  onSpeed,
   onForward,
-  onExit,
+  onEndNarrative,
 }: {
   /** The story this plays. */
   name: string
   playing: boolean
   /** 0..1 through a recording. */
   progress: number
-  /** The story is playing at the faster speed. */
-  fast?: boolean
+  speed?: number
   onToggle: () => void
   /** Step back a little in the story; absent when there is nothing to go back in. */
   onBack?: () => void
-  /** Switch the faster speed on or off. */
-  onFast: () => void
-  onExit: () => void
+  onSpeed: (rate: number) => void
+  onEndNarrative?: () => void
   onForward: () => void
 }) {
+  const speedPicker = useRef<HTMLDialogElement>(null)
+  const [selectedSpeed, setSelectedSpeed] = useState(speed)
   const label = useRef<HTMLParagraphElement>(null)
   useLayoutEffect(() => {
     const el = label.current
@@ -262,10 +262,29 @@ function AudioDial({
         <p className="dial__status">{playing ? 'Now playing' : 'Listen'}</p>
         <p ref={label} className="dial__name">{name}</p>
       </div>
-      <button className="narrative-action" onClick={onFast} aria-pressed={!!fast} aria-label="Faster narrative · 1.9×">
+      <button className="narrative-action" aria-haspopup="dialog" onClick={() => {
+        setSelectedSpeed(speed)
+        speedPicker.current?.showModal()
+      }}>
         <span aria-hidden="true">⏩︎</span> Faster narrative
       </button>
-      <button className="narrative-action" onClick={onExit}><span aria-hidden="true">×</span> End narrative</button>
+      <dialog className="speed-picker" ref={speedPicker} aria-label="Narration speed">
+        <form method="dialog" onSubmit={() => onSpeed(selectedSpeed)}>
+          <div className="speed-picker__head">
+            <label htmlFor="narration-speed">Narration speed</label>
+            <output htmlFor="narration-speed">{selectedSpeed.toFixed(1)}×</output>
+          </div>
+          <input id="narration-speed" type="range" min="0.5" max="2.5" step="0.1" value={selectedSpeed}
+            aria-valuetext={`${selectedSpeed} times normal speed`}
+            onChange={(event) => setSelectedSpeed(event.currentTarget.valueAsNumber)} />
+          <div className="speed-picker__limits" aria-hidden="true"><span>0.5×</span><span>2.5×</span></div>
+          <div className="speed-picker__actions">
+            <button type="button" onClick={() => speedPicker.current?.close()}>Cancel</button>
+            <button type="submit">Apply speed</button>
+          </div>
+        </form>
+      </dialog>
+      <button className="narrative-action" onClick={onEndNarrative} disabled={!onEndNarrative}><span aria-hidden="true">×</span> End narrative</button>
     </div>
   )
 }
@@ -302,7 +321,7 @@ export function StopPanel({
   trail: Trail
   siblings: Stop[]
   /** Start this stop's story, at the faster speed if asked. */
-  onTour: (fast?: boolean, startAt?: number) => void
+  onTour: (speed?: number, startAt?: number) => void
   /** undefined while the trail's stories are loading, null if they failed to load. */
   body: Block[] | null | undefined
   go: Go
@@ -331,9 +350,8 @@ export function StopPanel({
           playing={false}
           progress={0}
           onToggle={() => onTour()}
-          onForward={() => onTour(false, 10)}
-          onFast={() => onTour(true)}
-          onExit={() => go({ view: 'trail', trail: trail.id })}
+          onForward={() => onTour(1, 10)}
+          onSpeed={(rate) => onTour(rate)}
         />
         <NarrativeHeading stop={stop} trail={trail} count={siblings.length} onTrail={() => go({ view: 'trail', trail: trail.id })} />
       </div>
@@ -414,8 +432,6 @@ export function StopPanel({
   )
 }
 
-const FAST_PACE = 1.9
-
 export const TOUR_SECONDS = 16
 /** How long each photograph holds during a story. */
 const SLIDE_SECONDS = 3
@@ -441,12 +457,11 @@ export function TourCard({
   stops,
   body,
   playing,
-  startFast,
+  startSpeed = 1,
   startAt = 0,
   onPlaying,
   onDone,
   onRead,
-  onExit,
 }: {
   stop: Stop
   trail: Trail
@@ -456,28 +471,30 @@ export function TourCard({
   body?: Block[] | null
   playing: boolean
   /** Begin at the faster speed. */
-  startFast?: boolean
+  startSpeed?: number
   startAt?: number
   onPlaying: (p: boolean) => void
   /** The story has finished: playback stops here and waits for the visitor. */
   onDone: () => void
   onRead: () => void
-  onExit: () => void
 }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [progress, setProgress] = useState(0)
   const [failed, setFailed] = useState(false)
   const narrated = NARRATED_STOPS.has(stop.slug) && !failed
-  // Each finished play-through starts a new round, which empties the progress bar.
-  const [round, setRound] = useState(0)
-  const [fast, setFast] = useState(!!startFast)
+  const [finished, setFinished] = useState(false)
+  const [speed, setSpeed] = useState(startSpeed)
   const elapsed = useRef(startAt)
   const initialSeek = useRef(startAt)
-  const finish = () => {
+  const endNarrative = (completed: boolean) => {
+    initialSeek.current = 0
     elapsed.current = 0
-    if (audio.current) audio.current.currentTime = 0
-    setFast(false)
-    setRound((r) => r + 1)
+    if (audio.current) {
+      audio.current.pause()
+      audio.current.currentTime = 0
+    }
+    setSpeed(1)
+    setFinished(completed)
     setProgress(0)
     onDone()
   }
@@ -487,14 +504,14 @@ export function TourCard({
     if (!duration || !Number.isFinite(duration)) return
     const current = narrated && player ? player.currentTime : elapsed.current
     const next = Math.max(0, Math.min(duration, current + seconds))
-    if (next === duration) return finish()
+    if (next === duration) return endNarrative(true)
     if (player) player.currentTime = next
     elapsed.current = next
     setProgress(next / duration)
   }
   const tick = useEffectEvent((seconds: number) => {
     elapsed.current += seconds
-    if (elapsed.current >= TOUR_SECONDS) finish()
+    if (elapsed.current >= TOUR_SECONDS) endNarrative(true)
     else setProgress(elapsed.current / TOUR_SECONDS)
   })
   useEffect(() => {
@@ -502,11 +519,11 @@ export function TourCard({
     let last = performance.now()
     const timer = window.setInterval(() => {
       const now = performance.now()
-      tick((now - last) / 1000 * (fast ? FAST_PACE : 1))
+      tick((now - last) / 1000 * speed)
       last = now
     }, 100)
     return () => window.clearInterval(timer)
-  }, [narrated, playing, fast])
+  }, [narrated, playing, speed])
 
   // While the story plays, its photographs take turns.
   const slides = useMemo(() => {
@@ -546,13 +563,13 @@ export function TourCard({
     const player = audio.current
     if (!player) return
     // Set both: starting playback resets the rate to the default.
-    player.defaultPlaybackRate = fast ? FAST_PACE : 1
-    player.playbackRate = fast ? FAST_PACE : 1
-  }, [fast, narrated])
+    player.defaultPlaybackRate = speed
+    player.playbackRate = speed
+  }, [speed, narrated])
 
   return (
     <article className="view tour" style={trailVar(trail)}>
-      {narrated && <audio key={stop.slug} ref={audio} src={`./narration/${stop.slug}.mp3`} onEnded={finish}
+      {narrated && <audio key={stop.slug} ref={audio} src={`./narration/${stop.slug}.mp3`} onEnded={() => endNarrative(true)}
         onLoadedMetadata={({ currentTarget }) => {
           if (initialSeek.current) currentTarget.currentTime = Math.min(initialSeek.current, currentTarget.duration)
           initialSeek.current = 0
@@ -567,17 +584,17 @@ export function TourCard({
           name={audioNames[stop.slug] ?? stop.name}
           playing={playing}
           progress={progress}
-          fast={fast}
-          onExit={onExit}
+          speed={speed}
+          onEndNarrative={() => endNarrative(false)}
           onToggle={() => {
             // Stopping a story also puts it back to the usual speed.
-            if (playing) setFast(false)
+            if (playing) setSpeed(1)
             onPlaying(!playing)
           }}
           onBack={() => seek(-5)}
           onForward={() => seek(10)}
-          onFast={() => {
-            setFast(!fast)
+          onSpeed={(rate) => {
+            setSpeed(rate)
             if (!playing) onPlaying(true)
           }}
         />
@@ -596,7 +613,7 @@ export function TourCard({
           )}
         </div>
       )}
-      {round > 0 && !playing && slides.length > 1 && (
+      {finished && !playing && slides.length > 1 && (
         <p className="tour__more">The story has finished. Use the arrows to see all {slides.length} photographs.</p>
       )}
       <p className="tour__summary">{excerpt(stop.summary, 420)}</p>
